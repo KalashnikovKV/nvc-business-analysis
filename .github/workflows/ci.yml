@@ -42,6 +42,10 @@ jobs:
             en/00a-abbreviations.md \
             en/00-introduction.md \
             scripts/build-declaration.mjs \
+            scripts/build-thesis.py \
+            thesis/references-extra.json \
+            thesis/Kalashnikov_Kirill_Bachelor_Project.docx \
+            thesis/Kalashnikov_Kirill_Bachelor_Project.pdf \
             en/01-analytical-part.md \
             en/02-system-requirements.md \
             en/03-references.md \

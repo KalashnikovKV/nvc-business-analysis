@@ -1,0 +1,18 @@
+flowchart LR
+  user(["Phone or browser"]) -->|"HTTPS 443"| nsg["Network security group<br/>80, 443 open; 22 from the owner only"]
+  nsg --> caddy["Caddy, Let's Encrypt certificate"]
+  subgraph vm["Azure VM Standard_B2als_v2, Ubuntu 24.04, Docker Compose"]
+    caddy --> nginx["nginx + web client"]
+    nginx --> api["API"]
+    api --> db[("PostgreSQL")]
+    api --> mq["RabbitMQ"]
+    mq --> worker["Worker"]
+    worker --> db
+    api --> redis[("Redis")]
+    mon["Monitoring<br/>(localhost only)"] -.-> api
+  end
+  vm ---|"managed identity"| entra["Microsoft Entra ID"]
+  entra -.-> kv["Key Vault: secrets"]
+  entra -.-> blob["Blob Storage: database backups"]
+  owner(["Owner's computer"]) -->|"server.sh: plan, provision, deploy, start, stop"| arm["Azure Resource Manager (Bicep)"]
+  arm --> vm

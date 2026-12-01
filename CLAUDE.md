@@ -8,6 +8,7 @@
 - Сдаётся английский `wireframes/BA_Kalashnikov_Kirill.docx` (и `.pdf`); русская копия — `BA_Kalashnikov_Kirill_RU.docx` и `NVC-Maps-бизнес-анализ.pdf`. Подписи в английском: «Table N.M.», «Image N.M.», «Appendix N», «Table A.1.1», «Image A.2.1».
 - `04-appendix-a-backlog.md` и `NVC-Maps-бизнес-анализ.md` генерируются — правки только в разделах.
 - `scripts/slides.py` — презентация для защиты на английском: описание слайдов данными; из него собираются `wireframes/deck.html` и PowerPoint `wireframes/NVC-Maps-defense.pptx` (`scripts/build-pptx.mjs`). Состав: титул и 8 слайдов по плану из «Defense and Presentation Requirements». У слайда `notes` — текст доклада простым английским (A2): заметки докладчика в PowerPoint. Ответы на вопросы комиссии — отдельным документом, не на сайте. Правила: одна мысль, до 30 слов, ссылка на раздел внизу, без цепочки-трекера над слайдами, без идентификаторов (никаких KPI, NFR, US-4.1) и сокращений единиц. Цифры — из en/00–02, при их правке обновлять и слайды, и `notes`.
+- `thesis/` — пояснительная записка по «Рекомендациям по оформлению» 2026/27 (`../diplom-docs-2026-09-27/`): разделы `00`–`05` и приложения 5–7 пишутся руками; `06-references.md` и приложения 1–4 генерирует `scripts/build-thesis.py` из `en/` — их не править. Источники — `references.json` плюс `thesis/references-extra.json`, в список попадают только процитированные. Автор пишет от первого лица (I).
 - `wireframes/` — сайт (GitHub Pages): `d0X-*.html` генерируются из разделов, `m*`/`b*` — макеты экранов, `shots/` — скриншоты макетов, `BA_Kalashnikov_Kirill.docx` и PDF — для скачивания.
 
 ## Команды
@@ -15,6 +16,7 @@
 ```bash
 python3 scripts/build-ba.py          # бэклог, сводный файл, сайт, DOCX и PDF
 python3 scripts/build-ba.py shots    # скриншоты макетов после правки m*/b*
+python3 scripts/build-thesis.py      # пояснительная записка (thesis/): DOCX, PDF, объём основного текста
 npx markdownlint "**/*.md" --ignore node_modules --config .markdownlint.json   # как в CI
 ```
 

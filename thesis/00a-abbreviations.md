@@ -1,0 +1,47 @@
+# Abbreviations
+
+The abbreviations are listed in Table 0.1 and the terms of the product in Table 0.2.
+
+Table 0.1. Abbreviations
+
+| Abbreviation | Full form | Meaning |
+|--------------|-----------|---------|
+| 3NF | Third Normal Form | A level of database normalisation |
+| ADR | Architecture Decision Record | A short record of a decision: context, decision, alternatives, consequences |
+| API | Application Programming Interface | An interface through which programs interact |
+| AR | Augmented Reality | Overlaying digital content on the camera view |
+| AS-IS, TO-BE | — | The current and the target process |
+| BG | Business Goal | A business goal (BG-1–BG-4) |
+| CI/CD | Continuous Integration / Continuous Delivery | Automatic checks of every change and a repeatable release |
+| E | Epic | A group of user stories (E1–E6) |
+| ER | Entity–Relationship | A diagram of database tables and their links |
+| GDPR | General Data Protection Regulation | The EU regulation on personal data protection |
+| GLB, glTF | GL Transmission Format (binary) | An open 3D model format and its binary form |
+| KPI | Key Performance Indicator | A measurable indicator of a goal |
+| LiDAR | Light Detection and Ranging | A laser depth sensor |
+| MoSCoW | Must, Should, Could, Won't | A requirements prioritisation method |
+| NFR | Non-Functional Requirement | A requirement on quality rather than function |
+| ORM | Object–Relational Mapping | Access to database tables through program objects |
+| QR | Quick Response code | A two-dimensional barcode |
+| S, N | — | Reference captures: suitable S1, S2 and unsuitable N1, N2 |
+| TSDF | Truncated Signed Distance Function | A volumetric grid in which depth maps are fused into a surface |
+| UC | Use Case | A use case scenario |
+| US | User Story | A user story (US-1.1–US-6.2) |
+| UX | User Experience | How a person experiences the product |
+| VM | Virtual Machine | A virtual server in the cloud |
+| WCAG | Web Content Accessibility Guidelines | Guidelines for web content accessibility |
+
+Table 0.2. Terms
+
+| Term | Meaning |
+|------|---------|
+| Capture | A recording of an area on the phone: video, camera poses, metadata and LiDAR depth frames in one file |
+| Camera poses | Where the phone was and where it pointed at each moment of the recording |
+| Visual mesh (`map.glb`) | The part of the map the player sees |
+| Collision mesh (`collision.glb`) | An invisible simplified mesh the character walks on |
+| Map package | Five files: visual mesh, collision mesh, manifest, bounds, report |
+| Job | One map build on the server with the status "queued", "building", "ready" or "failed" |
+| Rejection | The service's answer "the map cannot be built" with a reason instead of a map |
+| Reference capture | One of four saved captures used for acceptance: two suitable and two unsuitable |
+| Walk check | Walking a character on the collision mesh in the browser before the package is downloaded |
+| Reviewer workspace | A private set of sample captures opened by a reviewer link, for people without an iPhone |

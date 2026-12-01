@@ -20,12 +20,14 @@
 | Презентация для защиты на английском: титул и 8 слайдов | [wireframes/deck.html](wireframes/deck.html) · [PowerPoint](wireframes/NVC-Maps-defense.pptx) |
 | Английская версия для эксперта (те же разделы) | [en/](en/) · [DOCX](wireframes/BA_Kalashnikov_Kirill.docx) · [PDF](wireframes/BA_Kalashnikov_Kirill.pdf) |
 | Весь анализ одним файлом | [NVC-Maps-бизнес-анализ.md](NVC-Maps-бизнес-анализ.md) · [PDF](wireframes/NVC-Maps-бизнес-анализ.pdf) · [DOCX](wireframes/BA_Kalashnikov_Kirill_RU.docx) |
+| Пояснительная записка бакалаврского проекта (EN, по «Рекомендациям по оформлению» 2026/27) | [thesis/](thesis/) · [PDF](thesis/Kalashnikov_Kirill_Bachelor_Project.pdf) · [DOCX](thesis/Kalashnikov_Kirill_Bachelor_Project.docx) |
 
 ## Сборка
 
 ```bash
 python3 scripts/build-ba.py          # приложение 1, сводный файл, сайт, DOCX и PDF
 python3 scripts/build-ba.py shots    # скриншоты макетов (после правки экранов)
+python3 scripts/build-thesis.py      # пояснительная записка: thesis/*.md → DOCX и PDF
 ```
 
 Нужны Python с пакетами `markdown` и `Pillow`, Node.js (`npm install`, mermaid-cli через npx), Google Chrome, LibreOffice и poppler.

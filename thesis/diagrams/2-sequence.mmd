@@ -1,0 +1,18 @@
+sequenceDiagram
+  participant P as Phone
+  participant A as API
+  participant DB as PostgreSQL
+  participant Q as RabbitMQ
+  participant W as Worker
+  P->>A: POST /api/jobs (capture zip)
+  A->>DB: insert capture and job (queued), commit
+  A->>Q: publish job id (persistent, confirmed)
+  A-->>P: 201 job (queued)
+  Q->>W: job id
+  W->>DB: claim: queued → running
+  W->>W: build in a child process
+  W->>DB: metrics, files, status ready / failed (one transaction)
+  W->>Q: ack
+  Note over Q,W: no ack (worker died) → the job goes to the next worker
+  P->>A: GET /api/jobs (every 5 s while building)
+  A-->>P: status and reason

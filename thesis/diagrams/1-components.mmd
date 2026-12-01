@@ -1,0 +1,14 @@
+flowchart TB
+  phone["Capture app (iPhone)<br/>Expo, React Native, ARKit + LiDAR"] -->|"HTTPS, device key"| nginx["nginx: web client files and proxy"]
+  browser["Web client (browser)<br/>React, three.js, Rapier"] -->|"HTTPS, session cookie"| nginx
+  nginx -->|"/api"| api["Job service API<br/>FastAPI"]
+  api --> pg[("PostgreSQL 17")]
+  api --> store[("File store")]
+  api -->|"cache, rate limits"| redis[("Redis")]
+  api -->|"job id after commit"| mq[["RabbitMQ: builds"]]
+  mq -->|"prefetch 1, ack after the outcome"| worker["Build worker"]
+  worker -->|"claim: queued → running"| pg
+  worker --> store
+  worker -->|"time and memory limit"| child["Build process<br/>Python pipeline, Open3D"]
+  prom["Prometheus, Alertmanager, Grafana"] -.->|"metrics"| api
+  prom -.-> worker

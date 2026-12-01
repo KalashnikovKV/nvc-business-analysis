@@ -409,6 +409,29 @@ function annotationBlock(a) {
   return blocks;
 }
 
+// Декларация внутри записки — сразу после титула (Правила ЕГУ, прил. 6; Рекомендации 2026/27, п. 3.2).
+// Текст — дословно по шаблону; без поля input.declaration блок не выводится.
+function declarationBlock(d) {
+  if (!d) return [];
+  const p = (text, opts = {}) => new Paragraph({
+    alignment: opts.align || AlignmentType.CENTER,
+    pageBreakBefore: opts.page,
+    spacing: { before: opts.before || 0, after: opts.after ?? 120, line: 360 },
+    indent: opts.indent ? { firstLine: INDENT } : undefined,
+    children: [new TextRun({ text, bold: opts.bold })],
+  });
+  return [
+    p(d.heading, { page: true, bold: true, before: 600, after: 600 }),
+    p(d.author, { after: 0 }),
+    p(d.authorLabel, { after: 360 }),
+    p(d.title, { after: 0 }),
+    p(d.titleLabel, { after: 600 }),
+    p(d.body, { align: AlignmentType.JUSTIFIED, indent: true, after: 1200 }),
+    p("____________________", { after: 0 }),
+    p(d.sign),
+  ];
+}
+
 function tocBlock() {
   const heading = new Paragraph({
     alignment: AlignmentType.CENTER,
@@ -451,7 +474,9 @@ function pushSection(children, landscape = false) {
 
 let sectionNo = null;
 let pointNo = 0;
-let current = [...titlePage(input.titleLines), ...annotationBlock(input.annotation), ...tocBlock()];
+let current = [
+  ...titlePage(input.titleLines), ...declarationBlock(input.declaration), ...annotationBlock(input.annotation), ...tocBlock(),
+];
 let startsSection = false;
 for (const file of input.sections) {
   const tokens = marked.lexer(withCitations(fs.readFileSync(path.join(DIR, file), "utf8")));

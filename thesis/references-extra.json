@@ -1,0 +1,62 @@
+[
+  {
+    "key": "nygard2011",
+    "bib": "Nygard, Michael. “Documenting Architecture Decisions.” Cognitect Blog, November 15, 2011. Accessed November 30, 2026. https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions.",
+    "note": "Michael Nygard, “Documenting Architecture Decisions,” Cognitect Blog, November 15, 2011, accessed November 30, 2026, https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions.",
+    "short": "Nygard, “Documenting Architecture Decisions.”"
+  },
+  {
+    "key": "fastapiDocs",
+    "bib": "Ramírez, Sebastián. “FastAPI.” Documentation. Accessed November 30, 2026. https://fastapi.tiangolo.com/.",
+    "note": "Sebastián Ramírez, “FastAPI,” documentation, accessed November 30, 2026, https://fastapi.tiangolo.com/.",
+    "short": "Ramírez, “FastAPI.”"
+  },
+  {
+    "key": "postgresDocs",
+    "bib": "PostgreSQL Global Development Group. “PostgreSQL 17 Documentation.” Accessed November 30, 2026. https://www.postgresql.org/docs/17/.",
+    "note": "PostgreSQL Global Development Group, “PostgreSQL 17 Documentation,” accessed November 30, 2026, https://www.postgresql.org/docs/17/.",
+    "short": "PostgreSQL Global Development Group, “PostgreSQL 17 Documentation.”"
+  },
+  {
+    "key": "rabbitmqConfirms",
+    "bib": "RabbitMQ. “Consumer Acknowledgements and Publisher Confirms.” RabbitMQ Documentation. Accessed November 30, 2026. https://www.rabbitmq.com/docs/confirms.",
+    "note": "RabbitMQ, “Consumer Acknowledgements and Publisher Confirms,” RabbitMQ Documentation, accessed November 30, 2026, https://www.rabbitmq.com/docs/confirms.",
+    "short": "RabbitMQ, “Consumer Acknowledgements.”"
+  },
+  {
+    "key": "expoDocs",
+    "bib": "Expo. “Expo Documentation: SDK 57.” Accessed November 30, 2026. https://docs.expo.dev/versions/v57.0.0/.",
+    "note": "Expo, “Expo Documentation: SDK 57,” accessed November 30, 2026, https://docs.expo.dev/versions/v57.0.0/.",
+    "short": "Expo, “Expo Documentation.”"
+  },
+  {
+    "key": "threejsDocs",
+    "bib": "three.js authors. “three.js Documentation.” Accessed November 30, 2026. https://threejs.org/docs/.",
+    "note": "three.js authors, “three.js Documentation,” accessed November 30, 2026, https://threejs.org/docs/.",
+    "short": "three.js authors, “three.js Documentation.”"
+  },
+  {
+    "key": "rapierDocs",
+    "bib": "Dimforge. “Rapier: Fast 2D and 3D Physics Engine.” Documentation. Accessed November 30, 2026. https://rapier.rs/.",
+    "note": "Dimforge, “Rapier: Fast 2D and 3D Physics Engine,” documentation, accessed November 30, 2026, https://rapier.rs/.",
+    "short": "Dimforge, “Rapier.”"
+  },
+  {
+    "key": "openapi31",
+    "bib": "OpenAPI Initiative. “OpenAPI Specification v3.1.0.” 2021. Accessed November 30, 2026. https://spec.openapis.org/oas/v3.1.0.",
+    "note": "OpenAPI Initiative, “OpenAPI Specification v3.1.0,” 2021, accessed November 30, 2026, https://spec.openapis.org/oas/v3.1.0.",
+    "short": "OpenAPI Initiative, “OpenAPI Specification v3.1.0.”"
+  },
+  {
+    "key": "bicepDocs",
+    "bib": "Microsoft. “What Is Bicep?” Microsoft Learn. Accessed November 30, 2026. https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview.",
+    "note": "Microsoft, “What Is Bicep?,” Microsoft Learn, accessed November 30, 2026, https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview.",
+    "short": "Microsoft, “What Is Bicep?”"
+  },
+  {
+    "key": "githubActions",
+    "bib": "GitHub. “GitHub Actions Documentation.” Accessed November 30, 2026. https://docs.github.com/en/actions.",
+    "note": "GitHub, “GitHub Actions Documentation,” accessed November 30, 2026, https://docs.github.com/en/actions.",
+    "short": "GitHub, “GitHub Actions Documentation.”"
+  }
+]
