@@ -36,7 +36,7 @@ Redis caches the lists that clients poll every few seconds and keeps the rate li
 
 **Alternatives.** Django brings accounts and an admin panel, which the product does not need. Running builds inside the API process would be simpler, but a crash or a 6 GB build would then stop the API. Celery and Kafka were also considered. For one queue with one kind of task, plain RabbitMQ with manual acknowledgement was enough.
 
-**Consequences.** The API stays responsive while builds run, and a failed build fails only its own job. Routes contain no SQL and no transactions. The price is three more services to run, and one worker builds only one job at a time, although more workers can share the queue. The service has 273 tests that run against real PostgreSQL, Redis and RabbitMQ and cover 88 % of the code, with a threshold of 70 %.
+**Consequences.** The API stays responsive while builds run, and a failed build fails only its own job. Routes contain no SQL and no transactions. The price is three more services to run, and one worker builds only one job at a time, although more workers can share the queue. The service has 275 tests that run against real PostgreSQL, Redis and RabbitMQ and cover 88 % of the code, with a threshold of 70 %.
 
 ## 3.3. Front-end
 
@@ -48,7 +48,7 @@ The phone app is written with Expo SDK 57 and React Navigation 7 and uses the sa
 
 **Alternatives.** Server-rendered pages did not fit, because the interactive walk is most of the client. With Angular nothing could be shared with the React Native app. Redux Toolkit would only duplicate what TanStack Query already does with server data. I also considered react-three-fiber, but the walk steps the physics 60 times a second by itself, and plain classes are easier to test without React.
 
-**Consequences.** The web client has 185 unit tests and 2 end-to-end tests in a real browser, with 100 % coverage. The phone app has 266 tests and 98.3 % line coverage. On the other hand, the walk needs a keyboard, and a slow computer may drop frames because the physics runs on the main thread.
+**Consequences.** The web client has 197 unit tests and 3 end-to-end tests in a real browser, with 100 % coverage, and the phone app has 268 tests with 98.3 % line coverage. Lighthouse rates the live sign-in page at 96 for performance on a phone and 100 on a computer, with 100 for accessibility and SEO. On a phone or a tablet the walk shows a stick in the corner of the map instead of the keys. While adding it I found that a walk page opened directly made the character fall through the map. The first frame was stamped before the scene existed, so the time step was negative and gravity threw the character down. Since then a step is never below zero. A slow computer may still drop frames, because the physics runs on the main thread.
 
 ## 3.4. Refined UX
 
