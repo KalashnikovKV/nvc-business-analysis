@@ -1,6 +1,6 @@
-# Appendix 6. Criteria Checklists
+# Appendix 6. Criteria checklists
 
-The full checklists with evidence for every item are kept in the repositories next to each criterion; the tables below give the main items. Status: Met, Partly, Not done.
+The full checklists with evidence for every item are kept in the repositories next to each criterion. Tables A.6.1–A.6.7 give the main items of the seven criteria. Status: Met, Partly, Not done.
 
 Table A.6.1. Back-end (`neuralVideoCartography/docs/backend.md`)
 

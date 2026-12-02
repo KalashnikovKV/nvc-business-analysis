@@ -176,6 +176,8 @@ sequenceDiagram
 
 Image A.1.6. System sequence diagram of UC-2 "Check the map in the browser"
 
+The diagram shows the sign-in by a one-time link as it was agreed before development. The product signs a computer in with a QR code that the phone approves (Table 4.2).
+
 ```mermaid
 flowchart TD
   S(( )) --> A[Open 'Scan']

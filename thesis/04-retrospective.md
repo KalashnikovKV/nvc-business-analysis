@@ -1,6 +1,6 @@
 # 4. Retrospective
 
-## 4.1. Results Against the Indicators
+## 4.1. Results against the indicators
 
 I checked the indicators of section 2.1 on the four reference captures through the running service. The results are given in Table 4.1.
 
@@ -15,7 +15,7 @@ Table 4.1. KPIs and measured results
 
 Repeated builds of the same capture gave identical metrics, so the repeatability requirement (NFR-4) is met with room to spare. All Must stories are implemented, some of them in a changed form described below. Four of the five Should stories are implemented as well. The fifth one, US-3.4, asked for a screen that compares two builds of the same capture. I covered it with the repeatability check instead, because the service returns the existing job when the same capture is sent again, so a second build of it never appears on the screen.
 
-## 4.2. Changes During Development
+## 4.2. Changes during development
 
 Several requirements changed once I started using the product myself. The clearest example is the browser sign-in. The business analysis described a one-time link that the phone opens. When I tried it, the link opened in the browser of the phone, while the user needed the maps on the computer. In the middle of November 2026 I replaced it with a QR code that the computer shows and the phone scans. The phone also shows which browser is asking, so the user approves only their own computer. All changes against the agreed requirements are listed in Table 4.2.
 
@@ -29,10 +29,14 @@ Table 4.2. Changes against the agreed requirements
 | 2.8. Right to erasure | A request by e-mail | "Delete from service" on the phone removes the map, its capture and every file; without the phone, data is deleted 90 days after the map was last opened | The product collects no e-mail, so the phone is also the way to erase |
 | 2.8. Place owner | The user confirms the capture terms | The terms are shown once at first launch and again when their text changes, and their version is stored with each capture | The confirmation can be shown for every capture |
 
-## 4.3. What Is Partly Done or Not Done
+## 4.3. What is partly done or not done
 
 The biggest gap is the lack of evidence from real users. I did not run a usability test and did not validate the persona in interviews (risk R6). The UX specification already contains a test plan with tasks, hypotheses and metrics, and I see it as the first step after the defence.
 
 Some requirements are met only partly. The availability target of 99 % per month (NFR-8) was not pursued, because I switch the VM on only for reviews and demonstrations to stay within the student credit. The web client follows a WCAG 2.1 AA checklist (NFR-9), but no external audit has been made. Android has only the plumbing of the capture module, without metric depth. Maps carry vertex colours rather than textures, and the neural fallback for phones without LiDAR stays disabled. The phone app is installed from Xcode with a free developer profile that lasts seven days, so it is not available in the App Store.
 
 I also accepted several technical compromises. With one VM, a deploy causes a short downtime, there is no automatic scaling, and the monitoring runs on the same machine. Deployment remains a manual command so that GitHub holds no access to production. The physics in the browser runs on the main thread, and errors of the web client are logged only in the browser console. I did not run load tests and tested the limits as rules instead, for example the upload size, three builds per owner and the rate limits. Branch protection is not available for private repositories on the free GitHub plan.
+
+## 4.4. Chapter conclusions
+
+The product meets all four KPIs on the reference captures and implements every Must story and four of the five Should stories. Five requirements changed during development, each keeping the goal of its story. The main gap is the lack of evidence from real users, so a usability test is the next step.

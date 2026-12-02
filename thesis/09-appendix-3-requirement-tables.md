@@ -1,4 +1,4 @@
-# Appendix 3. Requirement Tables
+# Appendix 3. Requirement tables
 
 The tables are summarised in sections 2.2, 2.7 and 2.9.
 

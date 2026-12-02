@@ -35,6 +35,8 @@ const BODY_SIZE = 24; // 12 pt
 const TABLE_SIZE = 20; // 10 pt
 const MAX_IMG_W = 640; // ≈ 17 см при 96 dpi
 const MAX_IMG_H = 800; // ≈ 21 см
+// Цвет ссылок: в записке для печати — чёрный (input.linkColor), в блоке BA — зелёный, как на сайте.
+const LINK_COLOR = input.linkColor || "0F5C55";
 
 const decode = (s) =>
   s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
@@ -115,7 +117,7 @@ function inline(tokens, style = {}) {
       case "link":
         runs.push(new ExternalHyperlink({
           link: t.href,
-          children: inline(t.tokens, { ...style, color: "0F5C55" }).map((r) => r),
+          children: inline(t.tokens, { ...style, color: LINK_COLOR }).map((r) => r),
         }));
         break;
       case "br":
@@ -263,6 +265,9 @@ function list(t, level = 0) {
 
 function blocks(tokens, opts = {}) {
   let firstHeading = true;
+  // После <!-- bibliography --> абзацы — записи списка источников: без номеров, с висячим отступом
+  // 1,25 см (Рекомендации 2026/27, прил. 5).
+  let bibliography = false;
   const out = [];
   const nextBlock = (i) => tokens.slice(i + 1).find((x) => x.type !== "space");
   for (const [i, t] of tokens.entries()) {
@@ -305,7 +310,19 @@ function blocks(tokens, opts = {}) {
         firstHeading = false;
         break;
       }
+      case "html":
+        if (/<!--\s*bibliography\s*-->/.test(t.raw)) bibliography = true;
+        break;
       case "paragraph": {
+        if (bibliography) {
+          out.push(new Paragraph({
+            alignment: AlignmentType.LEFT,
+            indent: { left: INDENT, hanging: INDENT },
+            spacing: { after: 160, line: 276 },
+            children: inline(t.tokens),
+          }));
+          break;
+        }
         const img = t.tokens.length === 1 && t.tokens[0].type === "image" ? t.tokens[0] : null;
         if (img) {
           const file = path.join(ROOT, decodeURI(img.href));

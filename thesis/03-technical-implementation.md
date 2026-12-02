@@ -1,6 +1,6 @@
 # 3. Technical Implementation
 
-## 3.1. Architecture and Technology Stack
+## 3.1. Architecture and technology stack
 
 The system lives in three repositories: the capture app `nvc-capture`, the web client `nvc-walk` and the job service with the build pipeline `neuralVideoCartography`. Image 3.1 shows how the components talk to each other at run time. The User Guide in Appendix 5 describes the system from the user's side, and Appendix 6 contains the checklist of each complexity criterion.
 
@@ -18,7 +18,7 @@ Table 3.1. Technology stack
 | Web client | React 18, TypeScript, Vite, TanStack Query, three.js, Rapier [@threejsDocs; @rapierDocs] | The same component model as the phone and a physics walk on the real collision mesh |
 | Operation | Docker Compose, GitHub Actions, Microsoft Azure, Bicep [@githubActions; @bicepDocs] | One compose file locally and in the cloud, and checks on every push |
 
-The build pipeline runs in a child process of the worker. It reads the video, the poses, the metadata and the depth frames and checks that the poses match the video. Then it fuses the LiDAR depth in a TSDF grid [@curless1996; @newcombe2011], crops the 80 × 80 cm zone above the supporting surface and extracts the surface with marching cubes [@lorensen1987], closing small holes. The visual mesh is simplified to at most 50,000 triangles and the collision mesh to a quarter of that [@garland1997], and the package is written in sensor metres with Y up and a scale of 1, as glTF requires [@gltf]. When a step fails, the pipeline raises an error with one of the reason codes from Table 2.4. It never invents a camera path or placeholder geometry.
+The build pipeline runs in a child process of the worker. It reads the video, the poses, the metadata and the depth frames and checks that the poses match the video. Then it fuses the LiDAR depth in a TSDF grid [@curless1996; @newcombe2011], crops the 80 × 80 cm zone above the supporting surface and extracts the surface with marching cubes [@lorensen1987], closing small holes. The visual mesh is simplified to at most 50,000 triangles and the collision mesh to at most a quarter of the visual mesh's faces [@garland1997], and the package is written in sensor metres with Y up and a scale of 1, as glTF requires [@gltf]. When a step fails, the pipeline raises an error with one of the reason codes from Table 2.4. It never invents a camera path or placeholder geometry.
 
 One problem in the pipeline appeared only late in testing. The first maps looked almost black in the browser and in Godot, although the vertex colours were correct. The reason was the default material of glTF, which is fully metallic and therefore reflects almost nothing under ordinary lighting. Since then the pipeline writes its own matte material into `map.glb`, adds vertex normals and converts the colours to linear values, and the web client applies the same fix to maps built earlier.
 
@@ -94,7 +94,7 @@ The phone app is written with Expo SDK 57 and React Navigation 7 and uses the sa
 
 **Consequences.** The environment can be recreated from an empty subscription with a few commands of the same script, and each backup is checked by a test restore. A failure of the VM means downtime, and the monitoring runs on the same machine.
 
-## 3.8. API Documentation
+## 3.8. API documentation
 
 **Context.** Two clients and the reviewers call the service. Its security model with a device key, a QR sign-in and a reviewer link cannot be guessed from the routes, and the documentation has to stay correct while the code changes.
 
@@ -108,6 +108,6 @@ The phone app is written with Expo SDK 57 and React Navigation 7 and uses the sa
 
 The service runs at a public HTTPS address on the Azure VM and is released with `server.sh deploy`, as described in section 3.6. The phone app is installed from Xcode with a free developer profile and is not published in the App Store. Reviewers receive a personal link to a workspace with the sample captures S1 and N1.
 
-## 3.10. Chapter Conclusions
+## 3.10. Chapter conclusions
 
 The system covers all seven criteria from the project application: back-end, front-end, refined UX, database, CI/CD, cloud and API documentation. The business rules are enforced in the database and in the pipeline, and more than 700 automated tests in the three repositories have to pass before a change can be deployed.

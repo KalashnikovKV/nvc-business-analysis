@@ -1,6 +1,6 @@
 # 1. Analytical Part
 
-## 1.1. Current State
+## 1.1. Current state
 
 There is no ready path today that turns a captured place into a game level. People assemble it from several tools, as the activity diagram in Image A.1.1 (Appendix 1) shows. Table 1.1 lists the steps and where time and data are lost in each of them.
 
@@ -21,7 +21,7 @@ A typical case looks like this. Anya, the persona described in section 2.2, take
 
 In the target process a person walks around the area with a phone for 10 to 30 seconds. The app checks the recording at once and either sends it or asks for a retake with a reason. The server builds the visual mesh, a separate light collision mesh and a report in the metres measured by the sensor, and the person walks the map in the browser before downloading the package. The manual steps 3 and 4 and the late check of step 5 disappear (Image A.1.2).
 
-## 1.2. Review of Sources
+## 1.2. Review of sources
 
 The review uses 33 sources, 10 of them scientific. They fall into four groups: reconstruction methods, scene representation, standards and regulations, and the market with its analogs.
 
@@ -33,7 +33,7 @@ Of the standards, glTF 2.0 [@gltf] matters most, because it fixes metres as the 
 
 Overall, reconstruction and simplification are mature [@newcombe2011; @garland1997; @zhou2018], and the phone sensor is accurate enough on a small area [@luetzenburg2021]. The algorithms themselves are therefore not new. What the project adds is one chain from the capture to a walkable level that stops with a reason when the capture is not good enough.
 
-## 1.3. Analysis of Analogs
+## 1.3. Analysis of analogs
 
 I reviewed nine solutions. Five of them are phone scanners (Polycam [@polycam], Scaniverse [@scaniverse], KIRI Engine [@kiri], RealityScan [@realityscan] and Luma [@luma]). World Labs Marble [@marble] generates a 3D world and exports a collider mesh, and Apple RoomPlan [@roomplan] builds a plan of a room. The list is completed by the research project Video2Game [@xia2024] and the manual path with COLMAP [@schonberger2016], Open3D [@zhou2018] and Blender. The comparison criteria follow the losses in Table 1.1, and the full comparison is given in Table A.2.1 (Appendix 2).
 
@@ -41,7 +41,7 @@ None of the analogs combines four things that a level builder needs. Scanners ke
 
 The analogs are clearly stronger in image quality, textures, scene size and Android support. I did not try to compete on these points, because a game level needs a correct surface more than a photorealistic one.
 
-## 1.4. Chapter Conclusions
+## 1.4. Chapter conclusions
 
 The analysis gives six problems that the new solution has to address (Table 1.2). In Chapter 2 they turn into epics and indicators.
 

@@ -1,4 +1,4 @@
-# Appendix 5. User Guide
+# Appendix 5. User guide
 
 **What you need.** An iPhone Pro or iPad Pro with a LiDAR sensor and the NVC Maps app for capturing; any computer with a current browser for checking and downloading maps. Without an iPhone, the product can be tried with a reviewer link (step 8).
 

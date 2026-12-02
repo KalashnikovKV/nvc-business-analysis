@@ -165,7 +165,11 @@ def build_references(refs: dict) -> list[str]:
         raise SystemExit(f"Нет источников в references.json: {unknown}")
     entries = sorted((refs[k]["bib"] for k in keys), key=ba.bib_sort_key)
     linked = [re.sub(r"(https?://\S+?)(\.?)$", r"<\1>\2", e) for e in entries]
-    out = ["# References", "", *[f"{i}. {e}" for i, e in enumerate(linked, 1)], ""]
+    # Без номеров, с висячим отступом 1,25 см (Рекомендации, прил. 5): build-docx.mjs оформляет
+    # абзацы после метки <!-- bibliography --> как записи списка.
+    out = ["# References", "", "<!-- bibliography -->", ""]
+    for entry in linked:
+        out += [entry, ""]
     (THESIS / "06-references.md").write_text("\n".join(out))
     print("references:", len(entries))
     return keys
@@ -178,6 +182,14 @@ def build_appendices() -> None:
     text = (EN / "05-appendix-b-diagrams.md").read_text()
     text = text.replace("# Appendix 2. Diagrams", "# Appendix 1. Diagrams")
     text = re.sub(r"\bA\.2\.(\d+)", r"A.1.\1", text)
+    # The diagrams show the process agreed before development; the one that changed is marked
+    # under its own picture, so the other diagrams keep their full size.
+    caption = 'Image A.1.6. System sequence diagram of UC-2 "Check the map in the browser"\n'
+    if caption not in text:
+        raise SystemExit("В приложении 1 не найдена подпись A.1.6")
+    text = text.replace(caption, caption + (
+        "\nThe diagram shows the sign-in by a one-time link as it was agreed before development. The product "
+        "signs a computer in with a QR code that the phone approves (Table 4.2).\n"))
     (THESIS / "07-appendix-1-diagrams.md").write_text(text)
 
     # Приложение 2: таблица сравнения аналогов больше 2/3 страницы — в приложение (п. 4.3).
@@ -187,7 +199,7 @@ def build_appendices() -> None:
         raise SystemExit("В en/01 не найдена таблица 1.3")
     body = block.group(1).replace("Table 1.3. Comparison of analogs by criteria", "Table A.2.1. Comparison of analogs by criteria")
     (THESIS / "08-appendix-2-analogs.md").write_text(
-        "# Appendix 2. Comparison of Analogs\n\n"
+        "# Appendix 2. Comparison of analogs\n\n"
         "The criteria follow the losses of the current process (Table 1.1). The analogs are assessed from public "
         "descriptions and documentation; the NVC Maps column shows the values reached by the released product "
         "(section 4).\n\n<!-- landscape -->\n" + body.replace("NVC Maps (target, planned)", "NVC Maps (released)")
@@ -195,7 +207,7 @@ def build_appendices() -> None:
 
     # Приложение 3: таблицы большого объёма из главы 2 BA — стейкхолдеры, NFR, риски (п. 4.5).
     requirements = (EN / "02-system-requirements.md").read_text()
-    parts = ["# Appendix 3. Requirement Tables", "",
+    parts = ["# Appendix 3. Requirement tables", "",
              "The tables are summarised in sections 2.2, 2.7 and 2.9.", ""]
     for old, new in (("Table 2.3. ", "Table A.3.1. "), ("Table 2.16. ", "Table A.3.2. "), ("Table 2.18. ", "Table A.3.3. ")):
         table = re.search(rf"^{re.escape(old)}.*?\n\n(?:\|.*\n)+", requirements, flags=re.MULTILINE)
@@ -254,7 +266,7 @@ def build_docx(refs: dict) -> None:
     spec = ba.CACHE / "thesis-input.json"
     spec.write_text(json.dumps({
         "root": str(ROOT), "dir": str(THESIS), "out": str(OUT), "sections": SECTIONS,
-        "titleLines": TITLE, "labels": LABELS, "annotation": [ABSTRACT, RESUME], "declaration": DECLARATION,
+        "titleLines": TITLE, "labels": LABELS, "linkColor": "000000", "annotation": [ABSTRACT, RESUME], "declaration": DECLARATION,
         "author": "Kirill Kalashnikov", "docTitle": "A System for Creating 3D Game Maps from Video",
         "refs": list(refs.values()),
     }, ensure_ascii=False))
