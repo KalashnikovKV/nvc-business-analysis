@@ -37,6 +37,12 @@ Some requirements are met only partly. The availability target of 99 % per month
 
 I also accepted several technical compromises. With one VM, a deploy causes a short downtime, there is no automatic scaling, and the monitoring runs on the same machine. Deployment remains a manual command so that GitHub holds no access to production. The physics in the browser runs on the main thread, and errors of the web client are logged only in the browser console. I did not run load tests and tested the limits as rules instead, for example the upload size, three builds per owner and the rate limits. Branch protection is not available for private repositories on the free GitHub plan.
 
-## 4.4. Chapter conclusions
+## 4.4. What went well and lessons learned
+
+Three decisions paid off. The recording is checked on the phone, and the service rejects a capture with a reason, so a bad capture never turns into a map that only looks fine. The same compose file runs on my laptop and in Azure, so moving to the cloud needed no change to the services. The API reference is generated from the code, so it never fell behind.
+
+I also learned three things. First, a check has to read the input the same way as the code that uses it. In December a security review showed that a crafted zip could pass my own check of its directory, because the check found a different end record than Python's zipfile. Now the check takes the record from zipfile itself. Second, a test that fails only now and then has a cause worth finding, so I stopped running such a pipeline again and looked for it instead (section 3.6). Third, keeping the server switched off saved most of the credit, but every review needed a planned window when the server was on.
+
+## 4.5. Chapter conclusions
 
 The product meets all four KPIs on the reference captures and implements every Must story and four of the five Should stories. Five requirements changed during development, each keeping the goal of its story. The main gap is the lack of evidence from real users, so a usability test is the next step.

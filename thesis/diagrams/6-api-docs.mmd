@@ -1,0 +1,8 @@
+%%{init: {"themeVariables": {"fontSize": "20px"}, "flowchart": {"rankSpacing": 35, "nodeSpacing": 30}}}%%
+flowchart TB
+  code["Routes and models (FastAPI, Pydantic)"] --> doc["OpenAPI 3.1 document"]
+  doc --> swagger["Swagger UI at /api/docs"]
+  doc -->|"nvc-service api-docs"| ref["docs/api/reference: openapi.json, endpoints.md"]
+  guides["Guides, concepts, changelog, examples"] --- ref
+  ref -->|"drift test, Redocly lint"| ci["CI"]
+  ref -->|"openapi-typescript"| types["Types of the web client"]

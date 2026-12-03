@@ -6,11 +6,23 @@
 
 **2. Capture a place.** On the Scan tab, point the camera at the floor and wait for "AR ready". A square of about 80 × 80 cm marks the zone. Tap Record and walk slowly all the way around the zone for 10 to 30 seconds, keeping the camera on it. While you walk, the app shows one hint at a time — for example, to slow down, to come closer to the square, or to show the zone from other sides; recording continues. Tap Stop, or recording stops by itself at 30 seconds. ✕ Cancel discards the recording.
 
+![Image A.5.1. The phone app: the first launch, recording on the Scan tab and a capture that passed the check (screens drawn from the app's texts and styles)](thesis/screens/phone-capture.png)
+
 **3. Build a map.** The phone checks the recording at once. If it is good, "Capture looks good" shows its length, camera poses, depth frames and the floor; tap "Build map". If not, "Recapture needed" names the reason and shows how to scan; tap "Scan again". The capture appears on the My maps tab with its progress: Sending, Queued, Building, then Ready or Failed. A failed map shows the reason in one sentence and "Scan again". A capture that could not be sent stays on the phone as "Not sent" with "Try again".
 
-**4. Connect a computer.** On the computer, open the NVC Maps website: it shows a QR code and an 8-character code. On the phone, open My maps and tap "Use on a computer", point the camera at the QR code (or tap "Enter the code instead" and type the code), check which browser asks and tap Connect. The website opens your maps by itself. A code is replaced every 2 minutes. Settings → Connected computers lists the computers and disconnects them.
+![Image A.5.2. The phone app: a capture that needs to be recorded again, My maps with the statuses of three maps, and the question before a computer is connected (screens drawn from the app's texts and styles)](thesis/screens/phone-maps.png)
 
-**5. Check the map.** On the website, My maps lists your maps with a status filter; a map that is still building updates by itself. Open a map to see its report: the zone size, the triangle counts and file sizes of the visual and collision meshes. Click "Walk the map": move the character with W A S D or the arrow keys and drag to look around. On a phone or a tablet, push the stick in the lower right corner of the map instead. The check passes when the character stands on the map for 5 seconds and crosses it from edge to edge; a photo from the capture is shown next to the map for comparison. If the character falls through, do not use this map: capture the place again.
+**4. Connect a computer.** On the computer, open the NVC Maps website at <https://nvc-maps.polandcentral.cloudapp.azure.com>: it shows a QR code and an 8-character code (Image A.5.3). On the phone, open My maps and tap "Use on a computer", point the camera at the QR code (or tap "Enter the code instead" and type the code), check which browser asks and tap Connect. The website opens your maps by itself. A code is replaced every 2 minutes. Settings → Connected computers lists the computers and disconnects them.
+
+![Image A.5.3. The sign-in page of the website: the QR code and the code to type on the phone](thesis/screens/web-sign-in.png)
+
+**5. Check the map.** On the website, My maps lists your maps with a status filter (Image A.5.4); a map that is still building updates by itself. Open a map to see its report (Image A.5.5): the zone size, the triangle counts and file sizes of the visual and collision meshes. Click "Walk the map": move the character with W A S D or the arrow keys and drag to look around. On a phone or a tablet, push the stick in the lower right corner of the map instead. The check passes when the character stands on the map for 5 seconds and crosses it from edge to edge; a photo from the capture is shown next to the map for comparison. If the character falls through, do not use this map: capture the place again.
+
+![Image A.5.4. My maps on the website](thesis/screens/web-my-maps.png)
+
+![Image A.5.5. The report of a map that is ready](thesis/screens/web-map-report.png)
+
+![Image A.5.6. The walk check: the character stands on the collision mesh, the photo of the place is on the right](thesis/screens/web-walk.png)
 
 **6. Download and open in Godot.** Click "Download package" to get five files: `map.glb` (what the player sees), `collision.glb` (what the character walks on), `manifest.json`, `bounds.json` and `report.json`. In a Godot 4 project, unzip the package and drag `map.glb` into the scene. Open the import settings of `collision.glb`, turn on Physics → Generate with the shape type Trimesh, reimport it, add it to the same scene and hide its mesh. Sizes are in real metres with Y up; choose the character scale yourself.
 
@@ -18,4 +30,17 @@
 
 **8. Try it without an iPhone.** Open the personal reviewer link you were given. It opens a private workspace with sample captures recorded on an iPhone with LiDAR. Choose a sample and click "Build map": S1 gives a walkable map, N1 shows how the service rejects an unsuitable capture. Continue with steps 5 and 6. The workspace is deleted after 7 days.
 
-**If something goes wrong.** Every message says what happened and what to do. "Can't reach the service" means no internet connection: check it and tap "Try again". "The code has 8 letters and digits" means the typed code is incomplete. "This reviewer link no longer works" means the link was replaced: ask for the new one. "Three maps are already being built" means the limit of three builds at once was reached: wait until one finishes.
+**If something goes wrong.** Every message says what happened and what to do. Table A.5.1 lists the ones people meet most often.
+
+Table A.5.1. Common problems and what to do
+
+| Where | What you see | What to do |
+|-------|--------------|------------|
+| Phone or website | "Can't reach the service. Check the internet connection and try again." | Check the connection and tap "Try again" |
+| Phone, after recording | "Recapture needed" with a reason, for example "Walk all the way around the spot." | Follow the reason and the "How to scan" steps, then tap "Scan again" |
+| Phone or website, a failed map | "The camera poses are damaged or do not match the video. Scan the place again." | Capture the place again: this recording cannot make a map |
+| Phone, building a map | "Three maps are already being built. Wait until one finishes." | Wait until one of the three maps is ready or failed |
+| Phone, sending a capture | "The service is busy receiving other captures. Try again in a minute." | Tap "Try again" a minute later |
+| Phone, typing the code | "The code has 8 letters and digits, like KQ7P-4XHM." | Type the whole code shown on the computer |
+| Website, a reviewer link | "This reviewer link no longer works. Ask the NVC Maps team for the new one." | Ask for the new link |
+| Website, walk check | "The character fell through the surface: this map fails the walk check." | Do not use this map; capture the place again |

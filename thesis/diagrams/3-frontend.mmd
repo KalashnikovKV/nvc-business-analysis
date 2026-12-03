@@ -1,0 +1,7 @@
+flowchart LR
+  login["/login<br/>QR code and code"] -->|"the phone approves"| maps["/maps<br/>My maps"]
+  link["/auth/:token<br/>one-time link"] -->|"Sign in"| maps
+  reviewer["/t/:token<br/>reviewer link"] -->|"new workspace"| maps
+  maps --> map["/maps/:id<br/>report, download"]
+  map --> walk["/maps/:id/walk<br/>walk check"]
+  maps -.->|"no session, Sign out"| login

@@ -32,7 +32,7 @@ The sections below describe each criterion as an architecture decision record wi
 
 ![Image 3.2. The way of a job through the queue](thesis/diagrams/2-sequence.png)
 
-Redis caches the lists that clients poll every few seconds and keeps the rate limits shared by all API processes. Prometheus, Alertmanager and Grafana watch the API, the worker and the broker. The size of an upload and the presence of a key are checked before the body is read. One owner can have at most three builds running, which is enforced under a lock on the owner's row, and sending the same capture again returns the existing job. Tokens are random 256-bit values, and the service keeps only their SHA-256 hashes.
+Redis caches the lists that clients poll every few seconds and keeps the rate limits shared by all API processes. Prometheus, Alertmanager and Grafana watch the API, the worker and the broker. Before an upload is read, the service checks its size, the key or session, the right to upload and the rate limit, and it receives at most eight uploads at once. One owner can have at most three builds running, which is enforced under a lock on the owner's row, and sending the same capture again returns the existing job. Tokens are random 256-bit values, and the service keeps only their SHA-256 hashes.
 
 **Alternatives.** Django brings accounts and an admin panel, which the product does not need. Running builds inside the API process would be simpler, but a crash or a 6 GB build would then stop the API. Celery and Kafka were also considered. For one queue with one kind of task, plain RabbitMQ with manual acknowledgement was enough.
 
@@ -44,6 +44,10 @@ Redis caches the lists that clients poll every few seconds and keeps the rate li
 
 **Decision.** The web client is a single-page application in React 18 and strict TypeScript, built with Vite. Its code is split into six layers that may import only downwards, and ESLint checks this rule on every commit. Server state lives in TanStack Query, which polls a job while it is building and retries failed requests. For the walk check I used three.js and the Rapier physics engine on the same `collision.glb` that a game engine receives. This part weighs 2.2 MB and loads only on the walk screen, while the first bundle is 285 KB (93 KB compressed). All requests go through one API client, which turns every failure into an error message for people, and every error screen offers a way out such as trying again, reloading or going back.
 
+Image 3.3 shows the screens of the web client and the ways between them.
+
+![Image 3.3. Screens of the web client and the ways between them](thesis/diagrams/3-frontend.png)
+
 The phone app is written with Expo SDK 57 and React Navigation 7 and uses the same folder layout as the web client. Its native module records video with AVAssetWriter and poses and LiDAR depth with ARKit, and it writes the capture zip straight from disk, so a recording never passes through JavaScript memory. Before the upload the phone checks the duration, the camera path, the view angles, the width of the walk and the gaps between poses. While recording, it shows one hint at a time.
 
 **Alternatives.** Server-rendered pages did not fit, because the interactive walk is most of the client. With Angular nothing could be shared with the React Native app. Redux Toolkit would only duplicate what TanStack Query already does with server data. I also considered react-three-fiber, but the walk steps the physics 60 times a second by itself, and plain classes are easier to test without React.
@@ -54,9 +58,13 @@ The phone app is written with Expo SDK 57 and React Navigation 7 and uses the sa
 
 **Context.** The main risk of the product is a capture that fails late and without explanation, and its users are not 3D professionals. I did not hold interviews, so the needs of users had to be checked in a different way.
 
-**Decision.** The UX specification is a 67-page PDF in the repository. It starts from research: I coded 40 App Store reviews of four scanners and 9 developer forum threads with a fixed codebook, which gave seven findings and two personas, Anya who builds maps and Max who captures them. Each finding led to a product decision. Because people learn too late that a scan failed, the recording is checked on the phone before the upload. A rejection names its reason in one sentence and offers "Scan again", and sign-in needs no password because the phone is the key. The specification also covers three key scenarios with their errors, the navigation scheme, a shared design base and every screen of the phone (M0–M6) and the web (B0–B5) with empty, loading and error states, and it works as a clickable prototype.
+**Decision.** The UX specification is a 67-page PDF in the repository. It starts from research: I coded 40 App Store reviews of four scanners and 9 developer forum threads with a fixed codebook, which gave seven findings and two personas, Anya who builds maps and Max who captures them. Each finding led to a product decision. Because people learn too late that a scan failed, the recording is checked on the phone before the upload. A rejection names its reason in one sentence and offers "Scan again", and sign-in needs no password because the phone is the key. The specification also covers three key scenarios with their errors (the main one is in Image 3.4), the navigation scheme, a shared design base and every screen of the phone (M0–M6) and the web (B0–B5) with empty, loading and error states, and it works as a clickable prototype.
+
+![Image 3.4. The main scenario of the phone app with its error branches](thesis/diagrams/3b-phone-flow.png)
 
 **Alternatives.** Instead of drawing mock-ups in Figma, I generated them from code with the real interface texts, so the specification cannot show a message that the app does not have.
+
+The specification ends with an accessibility checklist of 18 items against WCAG 2.1 level AA [@wcag] and Apple's guidelines. Every text has a contrast of at least 4.5:1, every button on the phone is at least 44 points high, a status is always a word and never only a colour, and the web client works from the keyboard, the walk included. Seventeen items are met. The fade of the phone's splash screen does not yet respect the system setting that reduces motion, and the checklist names this fix.
 
 **Consequences.** The screens and the specification use the same words and messages. Usability testing with real users has not been carried out yet. The specification contains a test plan with tasks, hypotheses and metrics, and section 4 returns to this gap.
 
@@ -64,9 +72,9 @@ The phone app is written with Expo SDK 57 and React Navigation 7 and uses the sa
 
 **Context.** Several writers change the same records. The API creates captures and jobs, workers save results, and the team runs retention and erasure. A job must not be built twice, must not be handed out without its files and must not change its status out of order. Personal data has to stay minimal and erasable [@gdpr].
 
-**Decision.** The first version of the service, written at the beginning of November 2026, kept its jobs in SQLite. When the service needed separate roles, several workers and rules checked for every writer, I moved it to PostgreSQL 17 [@postgresDocs]. The schema is normalised to 3NF and has 16 tables. Most rules live in the database itself: keys, `CHECK` constraints (for example, a collision mesh can never have more triangles than its visual mesh), partial unique indexes, a trigger that allows only valid status changes, a status view and functions for retention and erasure. Three roles separate the schema owner, the application and read-only support, which sees e-mail addresses only in masked form, and no superuser is used at run time. The schema is created only by seven Alembic migrations written in plain SQL, and the code works with it through SQLAlchemy ORM entities and repositories. Image 3.3 shows the schema.
+**Decision.** The first version of the service, written at the beginning of November 2026, kept its jobs in SQLite. When the service needed separate roles, several workers and rules checked for every writer, I moved it to PostgreSQL 17 [@postgresDocs]. The schema is normalised to 3NF and has 16 tables. Most rules live in the database itself: keys, `CHECK` constraints (for example, a collision mesh can never have more triangles than its visual mesh), partial unique indexes, a trigger that allows only valid status changes, a status view and functions for retention and erasure. Three roles separate the schema owner, the application and read-only support, which sees e-mail addresses only in masked form, and no superuser is used at run time. The schema is created only by seven Alembic migrations written in plain SQL, and the code works with it through SQLAlchemy ORM entities and repositories. Image 3.5 shows the schema.
 
-![Image 3.3. ER diagram of the job service database](../neuralVideoCartography/docs/database-schema.png)
+![Image 3.5. ER diagram of the job service database](../neuralVideoCartography/docs/database-schema.png)
 
 **Alternatives.** Staying on SQLite was not possible because it has no roles and allows one writer at a time. MongoDB would have moved the links between captures, jobs and files into application code. Keeping the report as one JSON column would have left the metrics without types and checks.
 
@@ -78,7 +86,13 @@ The phone app is written with Expo SDK 57 and React Navigation 7 and uses the sa
 
 **Decision.** GitHub Actions runs on every push and pull request in all three repositories [@githubActions]. The pipelines lint and type-check the code, run the tests with coverage thresholds of 70 %, 100 % and 70 %, audit dependencies and build the product. They also build a Docker image with a smoke check, lint the API document and compile the iOS app for the simulator without signing. A release is one command run from my computer, `deploy/azure/server.sh deploy`. The script refuses uncommitted code and any commit whose CI run is not green. It switches the VM on, ships the committed source, writes the secrets from Key Vault and backs up the database to Blob Storage. After that it rebuilds the containers, applies the migrations and waits for the health check. `server.sh rollback` returns to the previous release.
 
+Image 3.6 shows the pipeline and the release of a commit.
+
+![Image 3.6. CI in each repository and the release of a commit](thesis/diagrams/5-pipeline.png)
+
 **Alternatives.** Jenkins and a self-hosted runner both need a machine that is always on. Deploying from CI over SSH would put production access into GitHub, and Kubernetes is far heavier than one VM needs.
+
+The image and CI install the exact package versions from `constraints.txt`, which I took from the image running in production. The tests and the dependency audit therefore check exactly what the server runs. A red pipeline has stopped releases several times. In November the audit found advisories in the pip of the base image, and a type check failed on optional imports. Twice a test failed only now and then. Both times I looked for the cause instead of running the pipeline again: once the test zip carried the current time, once a device key could start with a hyphen and break a command of the CLI.
 
 **Consequences.** Production always runs a commit that was built and tested, and GitHub holds no secrets. The downside is that a release needs my computer and that recreating the containers causes a short downtime.
 
@@ -86,11 +100,13 @@ The phone app is written with Expo SDK 57 and React Navigation 7 and uses the sa
 
 **Context.** A build needs up to 6 GB of memory and several minutes of CPU, the stack needs PostgreSQL, RabbitMQ and Redis, and reviewers need a stable HTTPS address. The budget is an Azure for Students credit of about $90, which also limits the regions and VM sizes.
 
-**Decision.** One Ubuntu 24.04 VM (`Standard_B2als_v2` with 2 vCPU, 4 GB of memory and 2 GB of swap) runs the same compose stack as a laptop, with Caddy providing HTTPS (Image 3.4). Secrets are stored in Azure Key Vault and database backups in Blob Storage, where they are deleted after 30 days. The VM reaches both through a managed identity, so no key is stored on the machine. The whole environment is described in Bicep [@bicepDocs], and every change is previewed with `what-if` first. The network security group opens only ports 80 and 443, and SSH is accepted only from my address. When the VM is not needed it is deallocated, and a running day costs about $1.1.
+**Decision.** One Ubuntu 24.04 VM (`Standard_B2als_v2` with 2 vCPU, 4 GB of memory and 2 GB of swap) runs the same compose stack as a laptop, with Caddy providing HTTPS (Image 3.7). Secrets are stored in Azure Key Vault and database backups in Blob Storage, where they are deleted after 30 days. The VM reaches both through a managed identity, so no key is stored on the machine. The whole environment is described in Bicep [@bicepDocs], and every change is previewed with `what-if` first. The network security group opens only ports 80 and 443, and SSH is accepted only from my address. When the VM is not needed it is deallocated, and a running day costs about $1.1.
 
-![Image 3.4. Deployment in Microsoft Azure](thesis/diagrams/4-deployment.png)
+![Image 3.7. Deployment in Microsoft Azure](thesis/diagrams/4-deployment.png)
 
 **Alternatives.** Container Apps, AKS and a managed PostgreSQL bill several components while they run, and a 6 GB build does not fit into the credit with them. Azure Monitor bills per gigabyte of logs. Terraform would work as well, but it needs a state file that Bicep does not.
+
+In December I checked the environment for an attack from inside. Code that took over a container could ask the instance metadata service for a token of the VM's identity and read every secret. A firewall rule on the VM now drops this traffic from the containers, while the host keeps its access. Deleted backups stay in soft delete for 14 days, so even the VM's identity cannot erase them for good. The OS disk cannot be exported by a link, and SSH accepts only keys and no root login.
 
 **Consequences.** The environment can be recreated from an empty subscription with a few commands of the same script, and each backup is checked by a test restore. A failure of the VM means downtime, and the monitoring runs on the same machine.
 
@@ -98,15 +114,19 @@ The phone app is written with Expo SDK 57 and React Navigation 7 and uses the sa
 
 **Context.** Two clients and the reviewers call the service. Its security model with a device key, a QR sign-in and a reviewer link cannot be guessed from the routes, and the documentation has to stay correct while the code changes.
 
-**Decision.** The contract is generated, and the explanations are written by hand next to it. FastAPI builds an OpenAPI 3.1 document [@openapi31] from the routes and models, with descriptions, security schemes and an example of every error, validation errors included. The command `nvc-service api-docs` writes this document to the repository together with a readable list of the 19 operations. A test fails when the committed document differs from the code, and CI lints it with Redocly. Guides, concept pages, an architecture description with sequence diagrams, a changelog (now at version 1.3.0) and example scripts with recorded answers explain what a list of endpoints cannot. The web client generates its TypeScript types from the same document, and Swagger UI is available at `/api/docs`.
+**Decision.** The contract is generated, and the explanations are written by hand next to it (Image 3.8). FastAPI builds an OpenAPI 3.1 document [@openapi31] from the routes and models, with descriptions, security schemes and an example of every error, validation errors included. The command `nvc-service api-docs` writes this document to the repository together with a readable list of the 19 operations. A test fails when the committed document differs from the code, and CI lints it with Redocly. Guides, concept pages, an architecture description with sequence diagrams, a changelog (now at version 1.4.0) and example scripts with recorded answers explain what a list of endpoints cannot. The web client generates its TypeScript types from the same document, and Swagger UI is available at `/api/docs`.
+
+![Image 3.8. How the API reference is produced and checked](thesis/diagrams/6-api-docs.png)
 
 **Alternatives.** A hand-written OpenAPI file would drift away from the routes. GraphQL makes uploading and downloading files awkward, and a Postman collection is not a standard contract.
+
+Every 422 example in the document is a real answer: a test sends the request of each example and compares the answers. The version follows semantic versioning. For example, version 1.4.0 added the answer 503, which the upload gives while eight captures are being received, and the changelog explains why. Swagger UI loads a fixed version of its files with integrity hashes, so the browser would refuse a changed file from the CDN instead of running it on the site.
 
 **Consequences.** The reference cannot drift from the code, and its error texts are exactly the texts the service sends. The hand-written guides can still go out of date, and only a review catches that.
 
 ## 3.9. Deployment
 
-The service runs at a public HTTPS address on the Azure VM and is released with `server.sh deploy`, as described in section 3.6. The phone app is installed from Xcode with a free developer profile and is not published in the App Store. Reviewers receive a personal link to a workspace with the sample captures S1 and N1.
+The service runs on the Azure VM at <https://nvc-maps.polandcentral.cloudapp.azure.com>, with the API reference at `/api/docs`, and is released with `server.sh deploy`, as described in section 3.6. The code is in three repositories on GitHub: `KalashnikovKV/neuralVideoCartography` (the service and the pipeline), `KalashnikovKV/nvc-walk` (the web client) and `KalashnikovKV/nvc-capture` (the phone app). The phone app is installed from Xcode with a free developer profile and is not published in the App Store. Reviewers receive a personal link to a workspace with the sample captures S1 and N1.
 
 ## 3.10. Chapter conclusions
 

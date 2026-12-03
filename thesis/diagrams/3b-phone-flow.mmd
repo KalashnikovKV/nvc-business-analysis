@@ -1,0 +1,10 @@
+%%{init: {"themeVariables": {"fontSize": "20px"}, "flowchart": {"rankSpacing": 30, "nodeSpacing": 40}}}%%
+flowchart TB
+  m0["M0 First launch: slides, terms"] --> m1["M1 Scan: record 10–30 s"]
+  m1 --> check{"Check on the phone"}
+  check -->|"passed"| m2["M2 Capture looks good: Build map"]
+  check -->|"failed"| m3["M3 Recapture needed: reason, Scan again"]
+  m3 -->|"Scan again"| m1
+  m2 --> m4["M4 My maps: Sending → Ready or Failed"]
+  m4 -->|"Use on a computer"| m6["M6 Connect a computer: QR or code"]
+  m4 -->|"Failed: reason"| m1
