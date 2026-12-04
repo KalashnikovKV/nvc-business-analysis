@@ -8,7 +8,7 @@ Table A.6.1. Back-end (`neuralVideoCartography/docs/backend.md`)
 |-------------|--------|----------|
 | Modern framework, database, ORM, layered architecture | Met | FastAPI; PostgreSQL 17; SQLAlchemy 2.0; `api` → `domain` → `repositories` |
 | Global error handling, structured logging | Met | Domain errors mapped in one place; JSON logs with request or job id |
-| Tests with coverage ≥ 70 % | Met | 275 tests on real PostgreSQL, Redis and RabbitMQ; 88 % |
+| Tests with coverage ≥ 70 % | Met | 285 tests on real PostgreSQL, Redis and RabbitMQ; 88 % |
 | No vulnerable packages, secrets outside the repository | Met | `pip-audit` in CI; secrets in `.env` and Key Vault |
 | Deployed and reachable from outside | Met | Azure VM with HTTPS |
 | Asynchronous communication, caching, monitoring, alerting | Met | RabbitMQ; Redis; Prometheus and Grafana; nine alert rules with tests |
