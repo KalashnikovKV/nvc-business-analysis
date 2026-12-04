@@ -12,7 +12,7 @@ Table A.7.1. Use of AI tools
 | Claude (Anthropic), Claude Code | Translation into English and language editing | Business-analysis block and this report |
 | Claude (Anthropic), Claude Code | Build and deployment scripts | Document assembly, CI workflows, `server.sh`, Bicep template |
 
-I set the tasks and made the decisions about the product, the architecture, the release scope and the priorities. I checked every result myself, the code by tests and by running the system, and the texts against the product and the sources. No images in this report were generated with AI.
+I set the tasks and made the decisions about the product, the architecture, the release scope and the priorities. I checked every result myself, the code by tests and by running the system, and the texts against the product and the sources. No image-generation model was used: the diagrams are drawn by Mermaid from text, and the screenshots come from the running product or are rendered from the app's own texts and styles.
 
 **Individual contributions of team members.** Not applicable: the project is individual.
 

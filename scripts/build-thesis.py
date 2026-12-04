@@ -220,6 +220,8 @@ def build_appendices() -> None:
     # Приложение 4: полный бэклог; «Table A.1.1» → «Table A.4.1».
     backlog = (EN / "04-appendix-a-backlog.md").read_text()
     backlog = backlog.replace("# Appendix 1. Backlog", "# Appendix 4. Backlog").replace("A.1.1", "A.4.1")
+    # The rejection conditions are Table 2.10 in the business analysis and Table 2.4 here.
+    backlog = backlog.replace("Table 2.10", "Table 2.4")
     backlog = backlog.replace(
         "\n\n", "\n\nThe backlog as agreed before development; the changes made during development are in Table 4.2.\n\n", 1)
     (THESIS / "10-appendix-4-backlog.md").write_text(backlog)
