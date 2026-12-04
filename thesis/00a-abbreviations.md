@@ -28,7 +28,7 @@ Table 0.1. Abbreviations
 | NFR | Non-Functional Requirement | A requirement on quality rather than function |
 | ORM | Object–Relational Mapping | Access to database tables through program objects |
 | QR | Quick Response code | A two-dimensional barcode |
-| S, N | — | Reference captures: suitable S1, S2 and unsuitable N1, N2 |
+| S, N | — | Reference captures: the suitable S1 (a second, S2, was planned) and the unsuitable N1, N2 made from the recording of S1 |
 | SDK | Software Development Kit | A set of libraries and tools for building apps on a platform |
 | SEO | Search Engine Optimisation | How well search engines can read and index a site |
 | SPA | Single-Page Application | A web client that loads once and changes screens without reloading |
