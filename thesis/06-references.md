@@ -36,6 +36,8 @@ Khronos Group. “glTF 2.0 Specification.” 2021. Accessed October 19, 2026. <h
 
 KIRI Innovations. “KIRI Engine Pricing.” Accessed October 19, 2026. <https://www.kiriengine.app/Pricing>.
 
+Lin, Haotong, Sida Peng, Jingxiao Chen, Songyou Peng, Jiaming Sun, Minghuan Liu, Hujun Bao, Jiashi Feng, Xiaowei Zhou, and Bingyi Kang. “Prompting Depth Anything for 4K Resolution Accurate Metric Depth Estimation.” In *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)*. 2025.
+
 Lorensen, William E., and Harvey E. Cline. “Marching Cubes: A High Resolution 3D Surface Construction Algorithm.” *ACM SIGGRAPH Computer Graphics* 21, no. 4 (1987): 163–69.
 
 Luetzenburg, Gregor, Aart Kroon, and Anders A. Bjørk. “Evaluation of the Apple iPhone 12 Pro LiDAR for an Application in Geosciences.” *Scientific Reports* 11 (2021): art. 22221.

@@ -58,5 +58,11 @@
     "bib": "GitHub. “GitHub Actions Documentation.” Accessed November 30, 2026. https://docs.github.com/en/actions.",
     "note": "GitHub, “GitHub Actions Documentation,” accessed November 30, 2026, https://docs.github.com/en/actions.",
     "short": "GitHub, “GitHub Actions Documentation.”"
+  },
+  {
+    "key": "lin2025",
+    "bib": "Lin, Haotong, Sida Peng, Jingxiao Chen, Songyou Peng, Jiaming Sun, Minghuan Liu, Hujun Bao, Jiashi Feng, Xiaowei Zhou, and Bingyi Kang. “Prompting Depth Anything for 4K Resolution Accurate Metric Depth Estimation.” In *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)*. 2025.",
+    "note": "Haotong Lin et al., “Prompting Depth Anything for 4K Resolution Accurate Metric Depth Estimation,” in *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)* (2025).",
+    "short": "Lin et al., “Prompting Depth Anything.”"
   }
 ]

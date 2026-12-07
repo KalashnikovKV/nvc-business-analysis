@@ -98,7 +98,7 @@ Table A.6.8. Non-functional requirements and results
 |-------------|--------|--------|--------|
 | NFR-1. Build time | ≤ 10 min | A reference build takes 10–15 s | Met |
 | NFR-2. Opening the viewer | ≤ 10 s on 50 Mbit/s | The walk screen loads 2.2 MB, under half a second at 50 Mbit/s; not timed end to end | Partly |
-| NFR-3. File sizes | ≤ 25 MB and ≤ 8 MB | S1: 270 KB and 46 KB | Met |
+| NFR-3. File sizes | ≤ 25 MB and ≤ 8 MB | S1: 270 KB and 47 KB | Met |
 | NFR-4. Repeatability | ≤ 15 % difference | Repeated builds give identical metrics | Met |
 | NFR-5. Access to jobs | Only the owner | A job of another owner answers 404; integration tests check every route | Met |
 | NFR-6. Link lifetime | Once, ≤ 10 min | The team's one-time link works once for 10 min; the sign-in code lives 2 min; there are no file links | Met |
