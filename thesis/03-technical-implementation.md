@@ -36,7 +36,7 @@ Redis caches the lists that clients poll every few seconds and keeps the rate li
 
 **Alternatives.** Django brings accounts and an admin panel, which the product does not need. Running builds inside the API process would be simpler, but a crash or a 6 GB build would then stop the API. Celery and Kafka were also considered. For one queue with one kind of task, plain RabbitMQ with manual acknowledgement was enough.
 
-**Consequences.** The API stays responsive while builds run, and a failed build fails only its own job. Routes contain no SQL and no transactions. The price is three more services to run, and one worker builds only one job at a time, although more workers can share the queue. The service has 292 tests that cover 88 % of the code, with a threshold of 70 %; its 139 integration tests run against real PostgreSQL, Redis and RabbitMQ.
+**Consequences.** The API stays responsive while builds run, and a failed build fails only its own job. Routes contain no SQL and no transactions. The price is three more services to run, and one worker builds only one job at a time, although more workers can share the queue. The service has 303 tests that cover 88 % of the code, with a threshold of 70 %; its 139 integration tests run against real PostgreSQL, Redis and RabbitMQ.
 
 ## 3.3. Front-end
 
@@ -52,7 +52,7 @@ The phone app is written with Expo SDK 57 and React Navigation 7 and uses the sa
 
 **Alternatives.** Server-rendered pages did not fit, because the interactive walk is most of the client. With Angular nothing could be shared with the React Native app. Redux Toolkit would only duplicate what TanStack Query already does with server data. I also considered react-three-fiber, but the walk steps the physics 60 times a second by itself, and plain classes are easier to test without React.
 
-**Consequences.** The web client has 197 unit tests and 3 end-to-end tests in a real browser, with 100 % coverage, and the phone app has 270 tests with 98.3 % line coverage. Lighthouse rates the live sign-in page at 96 for performance on a phone and 100 on a computer, with 100 for accessibility and SEO. On a phone or a tablet the walk shows a stick in the corner of the map instead of the keys. While adding it I found that a walk page opened directly made the character fall through the map. The first frame was stamped before the scene existed, so the time step was negative and gravity threw the character down. Since then a step is never below zero. A slow computer may still drop frames, because the physics runs on the main thread.
+**Consequences.** The web client has 205 unit tests and 3 end-to-end tests in a real browser, with 100 % coverage, and the phone app has 278 tests with 98.3 % line coverage. Lighthouse rates the live sign-in page at 96 for performance on a phone and 100 on a computer, with 100 for accessibility and SEO. On a phone or a tablet the walk shows a stick in the corner of the map instead of the keys. While adding it I found that a walk page opened directly made the character fall through the map. The first frame was stamped before the scene existed, so the time step was negative and gravity threw the character down. Since then a step is never below zero. A slow computer may still drop frames, because the physics runs on the main thread.
 
 ## 3.4. Refined UX
 
@@ -130,4 +130,4 @@ The service runs on the Azure VM at <https://nvc-maps.polandcentral.cloudapp.azu
 
 ## 3.10. Chapter conclusions
 
-The system covers all seven criteria from the project application: back-end, front-end, refined UX, database, CI/CD, cloud and API documentation. The business rules are enforced in the database, in the service and in the pipeline. The three repositories have about 780 automated tests, and a release is refused unless CI of the service and of the web client, about 500 of them, has passed.
+The system covers all seven criteria from the project application: back-end, front-end, refined UX, database, CI/CD, cloud and API documentation. The business rules are enforced in the database, in the service and in the pipeline. The three repositories have about 790 automated tests, and a release is refused unless CI of the service and of the web client, about 510 of them, has passed.

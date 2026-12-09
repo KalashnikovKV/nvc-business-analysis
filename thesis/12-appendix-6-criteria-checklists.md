@@ -8,7 +8,7 @@ Table A.6.1. Back-end (`neuralVideoCartography/docs/backend.md`)
 |-------------|--------|----------|
 | Modern framework, database, ORM, layered architecture | Met | FastAPI; PostgreSQL 17; SQLAlchemy 2.0; `api` → `domain` → `repositories` |
 | Global error handling, structured logging | Met | Domain errors mapped in one place; JSON logs with request or job id |
-| Tests with coverage ≥ 70 % | Met | 292 tests, 88 %; the integration tests on real PostgreSQL, Redis and RabbitMQ |
+| Tests with coverage ≥ 70 % | Met | 303 tests, 88 %; the integration tests on real PostgreSQL, Redis and RabbitMQ |
 | No vulnerable packages, secrets outside the repository | Met | `pip-audit` in CI; secrets in `.env` and Key Vault |
 | Deployed and reachable from outside | Met | Azure VM with HTTPS |
 | Asynchronous communication, caching, monitoring, alerting | Met | RabbitMQ; Redis; Prometheus and Grafana; nine alert rules with tests (they reach no one until a Telegram bot is set) |
@@ -23,7 +23,7 @@ Table A.6.2. Front-end (`nvc-walk/docs/frontend.md`)
 | Error handling, loading states, 401/403/404/500 | Met | One error component with a way out; skeletons and button spinners |
 | Controlled form with validation, list with filter | Met | Add a capture file: type, size, parts, consent; status filter |
 | Responsive layout, ESLint and Prettier, logging | Met | Breakpoints from 520 px; both linters in CI |
-| Unit and integration tests | Met | 197 tests and 3 browser end-to-end tests, 100 % coverage |
+| Unit and integration tests | Met | 205 tests and 3 browser end-to-end tests, 100 % coverage |
 | Lazy loading, layered architecture, code splitting | Met | Six layers checked by ESLint; first bundle 285 KB |
 | Own component kit, 3D visualisation, themes, accessibility | Met | Nine components; physics walk; system theme; `jsx-a11y` |
 | Lighthouse report | Met | Live site: performance 96–100 on a phone and 100 on a computer; accessibility and SEO 100 |
