@@ -168,7 +168,7 @@ sequenceDiagram
       API-->>Web: Status 'rejected' and the reason
       Web-->>Col: Reason, viewing and download unavailable
     else Build ready
-      Web->>S: Collision mesh and capture frame via a short-lived link
+      Web->>S: Collision mesh and capture frame, only for the owner's session
       Col->>Web: Walk the map and download the package
     end
   end

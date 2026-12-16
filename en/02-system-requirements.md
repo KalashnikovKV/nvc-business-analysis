@@ -315,7 +315,7 @@ The activity diagram of the scenario is Image A.2.7, and the system sequence dia
 4. The builder opens a ready job; the system shows the report.
 5. The builder opens the viewer; the system loads the collision mesh and a capture frame.
 6. The builder walks the character from edge to edge.
-7. The builder clicks "Download"; the system serves the five-file package via a short-lived link.
+7. The builder clicks "Download"; the system serves the five-file package only to the owner's session.
 
 **Alternative flow A1. The link has expired.** At step 3 the link has already been opened or has expired. The system shows an empty sign-in page. The builder returns to step 1, and the phone issues a new link.
 
