@@ -1,6 +1,7 @@
 # Appendix 1. Diagrams
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "22px"}, "flowchart": {"rankSpacing": 32, "nodeSpacing": 30, "subGraphTitleMargin": {"top": 8, "bottom": 16}}}}%%
 flowchart TB
   subgraph L1[Level author]
     direction LR
@@ -32,6 +33,7 @@ Image A.1.1. AS-IS process: a level from a real place today
 UML activity diagram with swimlanes by role. Manual steps and the late check are marked in red. All three roles may be played by one person.
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "22px"}, "flowchart": {"rankSpacing": 32, "nodeSpacing": 30, "subGraphTitleMargin": {"top": 8, "bottom": 16}}}}%%
 flowchart TB
   subgraph L1[Capture operator]
     direction LR
@@ -42,7 +44,7 @@ flowchart TB
     direction LR
     B1[Check the recording on the phone] --> B2{Is the recording usable?}
     B2 -- No --> B3[Show the reason and 'Retake']
-    B4[Build the map on the server] --> B5{Conditions of Table 2.10 met?}
+    B4[Build the map on the server] --> B5{Conditions of Table 2.4 met?}
     B5 -- No --> B6[Rejection with a reason]
     B5 -- Yes --> B7[Package and report ready]
   end
@@ -179,6 +181,7 @@ Image A.1.6. System sequence diagram of UC-2 "Check the map in the browser"
 The diagram shows the sign-in by a one-time link as it was agreed before development. The product signs a computer in with a QR code that the phone approves (Table 4.2).
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "22px"}, "flowchart": {"rankSpacing": 32, "nodeSpacing": 30, "subGraphTitleMargin": {"top": 8, "bottom": 16}}}}%%
 flowchart TD
   S(( )) --> A[Open 'Scan']
   A --> B[Zone frame 0.8 × 0.8 m]

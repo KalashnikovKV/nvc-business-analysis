@@ -97,7 +97,7 @@ The criteria are derived from the losses of the current process (Table 1.1): eac
 - **Collision** (step 4) — a separate lightweight mesh the character walks on.
 - **Walk** (step 5) — walkability can be checked before import into the engine.
 - **Repeat** (step 6) — processing the same capture again gives the same result.
-- **Image** — high image and texture quality.
+- **Image quality** — high image and texture quality.
 
 The analogs are assessed from public descriptions and documentation [@polycam; @scaniverse; @kiri; @realityscan; @luma; @marble; @xia2024]. The NVC Maps column shows target values: the product is under development. The results are summarised in Table 1.3.
 
@@ -113,9 +113,9 @@ Table 1.3. Comparison of analogs by criteria
 | Collision (step 4) | ✕ | ~ | — | — | ✕ | ✓ | ✓ | ✓ |
 | Walk (step 5) | — | — | — | — | — | ~ | ✓ | ✓ |
 | Repeat (step 6) | — | — | — | — | — | — | — | ✓ |
-| Image | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✕ |
+| Image quality | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✕ |
 
-Legend: ✓ — yes; ~ — partly; ✕ — no; — — not claimed by the vendor. Notes: Scaniverse exports a mesh for robot simulators [@scaniverseUsdz]; KIRI Engine performs retopology [@kiri]; World Labs Marble has a physics example in the browser [@marble]; for Polycam and Luma the character's collision is added as a separate mesh [@polycam; @kerbl2023].
+Legend: ✓ — yes; ~ — partly; ✕ — no; — — not claimed by the vendor. Notes: Scaniverse exports a mesh for robot simulators [@scaniverseUsdz]; KIRI Engine performs retopology [@kiri]; World Labs Marble has a physics example in the browser [@marble]; for Polycam and Luma the character's collision is added as a separate mesh [@polycam; @luma].
 
 <!-- /landscape -->
 

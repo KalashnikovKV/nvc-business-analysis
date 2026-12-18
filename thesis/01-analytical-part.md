@@ -23,7 +23,7 @@ In the target process a person walks around the area with a phone for 10 to 30 s
 
 ## 1.2. Review of sources
 
-The review uses 32 sources, 10 of them scientific. They fall into four groups: reconstruction methods, scene representation, standards and regulations, and the market with its analogs.
+The review uses 21 sources, 10 of them scientific. They fall into four groups: reconstruction methods, scene representation, standards and regulations, and the market with its analogs.
 
 Curless and Levoy [@curless1996] and later KinectFusion [@newcombe2011] accumulate depth maps with known camera positions in a volumetric grid, from which marching cubes extract the surface [@lorensen1987]. The method tolerates noise in a single frame but depends on accurate camera poses. For the product this means two things: poses are mandatory, and the capture area must stay small so that pose errors do not accumulate. Quadric error simplification [@garland1997] reduces a mesh to a given number of triangles while keeping its shape, and the map budgets rely on it. An evaluation of the iPhone 12 Pro LiDAR [@luetzenburg2021] reports centimetre accuracy on small objects captured from a few metres, which supports a zone of about 80 × 80 cm. Single-frame neural depth [@yang2024] is only an estimate, so in the product it remains a disabled fallback.
 
@@ -41,9 +41,9 @@ None of the analogs combines four things that a level builder needs. Scanners ke
 
 The analogs are clearly stronger in image quality, textures, scene size and Android support. I did not try to compete on these points, because a game level needs a correct surface more than a photorealistic one.
 
-## 1.4. Chapter conclusions
+## 1.4. Summary
 
-The analysis gives six problems that the new solution has to address (Table 1.2). In Chapter 2 they turn into epics and indicators.
+The analysis gives six problems that the new solution has to address (Table 1.2). In section 2 they turn into epics and indicators.
 
 Table 1.2. Problems and what the solution must do
 

@@ -217,6 +217,9 @@ def chicago_join(parts: list[str]) -> str:
             part = part[:-2] + "”"
         clean.append(part)
     text = "; ".join(clean)
+    # Заглавие на «?» или «!» уже закончено: точку после него не ставят («What Is Bicep?”»).
+    if re.search(r"[?!]”?$", text):
+        return text
     return text[:-1] + ".”" if text.endswith("”") else text + "."
 
 

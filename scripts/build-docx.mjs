@@ -17,7 +17,9 @@ const ROOT = input.root; // корень репозитория: картинк�
 const DIR = input.dir; // папка разделов этого языка
 const L = input.labels; // служебные надписи языка
 const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const CAPTION = new RegExp(`^(${esc(L.table)}|${esc(L.figure)}) `);
+// Подпись — только «Table 2.4. Название» / «Image A.1.2. Название»: номер с точкой. Абзац текста,
+// который начинается со слов «Table 2.4 lists…», подписью не считается.
+const CAPTION = new RegExp(`^(${esc(L.table)}|${esc(L.figure)}) [A-ZА-Я]?\\.?[\\d.]*\\d\\. `);
 const TABLE_CAPTION = new RegExp(`^${esc(L.table)} `);
 const APPENDIX = new RegExp(`^${esc(L.appendix)} (\\d+)\\. (.+)$`);
 // «Табл. 1.2. Название» → [«Табл. 1.2», «Название»].
@@ -58,8 +60,13 @@ function chicagoJoin(parts) {
     return x.endsWith(".”") ? x.slice(0, -2) + "”" : x;
   });
   const text = clean.join("; ");
+  // Заглавие на «?» или «!» уже закончено: точку после него не ставят («What Is Bicep?”»).
+  if (/[?!]”?$/.test(text)) return text;
   return text.endsWith("”") ? text.slice(0, -1) + ".”" : text + ".";
 }
+
+// По Chicago номер сноски стоит после знака препинания («…in 2025,¹ and»); в русском тексте — перед ним.
+const NOTE_AFTER_PUNCT = /^en/.test(L.lang || "");
 
 function noteRuns(text) {
   // *курсив* внутри библиографического описания; сноски — Times New Roman 10 pt.
@@ -71,7 +78,7 @@ function withCitations(markdown) {
   // Абзацы разделяются пустой строкой: «Ibid.» допустимо только внутри одного абзаца.
   return markdown.split(/\n\n/).map((block) => {
     lastKeys = "";
-    return block.replace(/[ \u00a0]*\[@([^\]]+)\]/g, (_, list) => {
+    return block.replace(/[ \u00a0]*\[@([^\]]+)\]([.,;:!?]?)/g, (_, list, punct) => {
       const keys = list.split(";").map((k) => k.trim().replace(/^@/, ""));
       let text;
       if (keys.length === 1 && keys.join(";") === lastKeys) {
@@ -87,15 +94,29 @@ function withCitations(markdown) {
       lastKeys = keys.join(";");
       const id = ++footnoteCount;
       footnotes[id] = { children: [new Paragraph({ spacing: { after: 0, line: 240 }, alignment: AlignmentType.LEFT, children: noteRuns(" " + text) })] };
-      return `⁅${id}⁆`;
+      return NOTE_AFTER_PUNCT ? `${punct}⁅${id}⁆` : `⁅${id}⁆${punct}`;
     });
   }).join("\n\n");
+}
+
+// Типографика английского текста, как в сносках и списке источников: “кавычки” и ’апостроф; неразрывный
+// пробел между числом и единицей («6 GB», «80 × 80 cm») и после «Table», «Image», «section» перед номером,
+// чтобы строка не рвалась посередине. Код (`…`) и диаграммы не трогаются.
+const TYPO = /^en/.test(L.lang || "");
+function typo(text) {
+  if (!TYPO) return text;
+  return text
+    .replace(/(^|[\s(\[—–])"(?=\S)/g, "$1“").replace(/"/g, "”")
+    .replace(/(\w)'(\w)/g, "$1’$2").replace(/(^|[\s(\[—–])'(?=\S)/g, "$1‘").replace(/'/g, "’")
+    .replace(/(\d) (GB|MB|KB|ms|s|%|cm|mm|m|min|h|px|fps|Mbit\/s)(?=[\s.,;:)]|$)/g, "$1 $2")
+    .replace(/\b(Images?|Tables?|Appendix|sections?|WCAG|glTF|BABOK|PostgreSQL|OpenAPI|iPhone|version) (?=\d)/g, "$1 ")
+    .replace(/([≤≥~×]) (?=\d)/g, "$1 ");
 }
 
 function textRuns(text, style) {
   return text.split(/(⁅\d+⁆)/).filter(Boolean).map((x) => {
     const m = x.match(/^⁅(\d+)⁆$/);
-    return m ? new FootnoteReferenceRun(Number(m[1])) : new TextRun({ ...style, text: x });
+    return m ? new FootnoteReferenceRun(Number(m[1])) : new TextRun({ ...style, text: typo(x) });
   });
 }
 
@@ -112,7 +133,8 @@ function inline(tokens, style = {}) {
         runs.push(...inline(t.tokens, { ...style, italics: true }));
         break;
       case "codespan":
-        runs.push(new TextRun({ ...style, text: decode(t.text), font: "Courier New", size: (style.size || BODY_SIZE) - 2 }));
+        // Код в тексте — на 1 пт меньше основного; в таблицах и подписях — их кеглем: не меньше 10 пт (Правила ЕГУ, п. 2.1).
+        runs.push(new TextRun({ ...style, text: decode(t.text), font: "Courier New", size: style.size || BODY_SIZE - 2 }));
         break;
       case "link":
         runs.push(new ExternalHyperlink({
@@ -128,7 +150,7 @@ function inline(tokens, style = {}) {
         else runs.push(...textRuns(decode(t.text), style));
         break;
       case "escape":
-        runs.push(new TextRun({ ...style, text: decode(t.text) }));
+        runs.push(new TextRun({ ...style, text: typo(decode(t.text)) }));
         break;
       case "image":
         break;
@@ -167,7 +189,7 @@ function imageParagraphs(file, caption, maxW = MAX_IMG_W, maxH = MAX_IMG_H) {
     out.push(new Paragraph({
       alignment: AlignmentType.CENTER,
       spacing: { after: 240, line: 240 },
-      children: [new TextRun({ text: caption, size: CAPTION_SIZE })],
+      children: [new TextRun({ text: typo(caption), size: CAPTION_SIZE })],
     }));
   }
   return out;
@@ -226,7 +248,7 @@ function cell(tokens, width, headerRow) {
 }
 
 function table(t, textWidth = TEXT_WIDTH) {
-  const widths = columnWidths(t.header, t.rows);
+  const widths = columnWidths(t.header, t.rows, textWidth);
   const rows = [
     new TableRow({ tableHeader: true, cantSplit: true, children: t.header.map((c, i) => cell(c.tokens, widths[i], true)) }),
     ...t.rows.map((r) => new TableRow({ cantSplit: true, children: r.map((c, i) => cell(c.tokens, widths[i], false)) })),
@@ -241,6 +263,13 @@ function table(t, textWidth = TEXT_WIDTH) {
 
 let listInstance = 0;
 const HEADINGS = { 1: HeadingLevel.HEADING_1, 2: HeadingLevel.HEADING_2, 3: HeadingLevel.HEADING_3, 4: HeadingLevel.HEADING_4 };
+
+// Правила ЕГУ, п. 2.1: заголовки структурных частей и разделов — «на одну строку ниже, чем начинается
+// поле листа». Интервал «перед» у первого абзаца страницы LibreOffice не показывает, поэтому эту строку
+// даёт пустой абзац; он же начинает новый лист.
+function pageTopLine(newPage = true, after = 0) {
+  return new Paragraph({ pageBreakBefore: newPage, spacing: { before: 0, after, line: 360 }, children: [] });
+}
 
 function list(t, level = 0) {
   const out = [];
@@ -300,9 +329,11 @@ function blocks(tokens, opts = {}) {
         } else if (t.depth === 3 && sectionNo) {
           headingText = `${sectionNo}.${++pointNo}. ${headingText}`;
         }
+        // Заголовок раздела или структурной части начинает лист и стоит на строку ниже верхнего поля.
+        if (t.depth === 1) out.push(pageTopLine(!(opts.noBreakFirst && firstHeading)));
         out.push(new Paragraph({
           heading: HEADINGS[t.depth] || HeadingLevel.HEADING_4,
-          pageBreakBefore: t.depth === 1 && !(opts.noBreakFirst && firstHeading),
+          spacing: t.depth === 1 ? { before: 0, after: 360, line: 360 } : undefined,
           // Заголовки разделов и структурных частей — прописными (правила ЕГУ).
           children: t.depth === 1 ? [new TextRun({ text: headingText.toUpperCase() })]
             : t.depth === 3 && sectionNo ? [new TextRun({ text: headingText })] : inline(t.tokens),
@@ -318,7 +349,8 @@ function blocks(tokens, opts = {}) {
           out.push(new Paragraph({
             alignment: AlignmentType.LEFT,
             indent: { left: INDENT, hanging: INDENT },
-            spacing: { after: 160, line: 276 },
+            // Интервал 1,5, как во всём тексте (Правила ЕГУ, п. 2.1); одинарный — только у сносок.
+            spacing: { after: 120, line: 360 },
             children: inline(t.tokens),
           }));
           break;
@@ -326,7 +358,10 @@ function blocks(tokens, opts = {}) {
         const img = t.tokens.length === 1 && t.tokens[0].type === "image" ? t.tokens[0] : null;
         if (img) {
           const file = path.join(ROOT, decodeURI(img.href));
-          out.push(...imageParagraphs(file, decode(img.text)));
+          // ![Подпись](файл "75%") — рисунок меньше обычного: крупная схема не должна занимать лишнюю страницу.
+          const share = /^\d+%$/.test(img.title || "") ? Number(img.title.slice(0, -1)) / 100 : 1;
+          out.push(...imageParagraphs(file, decode(img.text),
+            Math.round((opts.maxW || MAX_IMG_W) * share), Math.round((opts.maxH || MAX_IMG_H) * share)));
         } else if (CAPTION.test(t.text) || (nextBlock(i)?.type === "table" && !/[.:]$/.test(t.text.trim()))) {
           // Подпись: заголовок таблицы — над таблицей, «Рис.» — под рисунком.
           const above = !t.text.startsWith(L.figure + " ");
@@ -342,7 +377,7 @@ function blocks(tokens, opts = {}) {
               alignment: AlignmentType.CENTER,
               keepNext: true,
               spacing: { before: 0, after: 60, line: 240 },
-              children: [new TextRun({ text: tableCaption[2], size: CAPTION_SIZE })],
+              children: [new TextRun({ text: typo(tableCaption[2]), size: CAPTION_SIZE })],
             }));
           } else {
             out.push(new Paragraph({
@@ -401,7 +436,7 @@ function titlePage(lines) {
 
 // Аннотация по правилам ЕГУ (прил. 3): имя автора, название, ключевые слова курсивом, текст.
 // Отдельная страница после титула, в содержание не входит.
-function annotationBlock(a) {
+function annotationBlock(a, opts = {}) {
   if (!a) return [];
   const blocks = [];
   a.forEach((one, k) => {
@@ -411,7 +446,10 @@ function annotationBlock(a) {
       spacing: { before: opts.before || 0, after: opts.after ?? 120 },
       children: [new TextRun({ text, bold: opts.bold })],
     });
-    blocks.push(center(one.heading, { page: true, bold: true, after: 360 }));
+    // Аннотация открывает раздел документа после титула и декларации, он и так начинается с новой
+    // страницы; резюме — с нового листа.
+    blocks.push(pageTopLine(!(opts.firstOnNewSection && k === 0)));
+    blocks.push(center(one.heading, { bold: true, after: 360 }));
     blocks.push(center(one.author, { after: 120 }));
     blocks.push(center(one.title, { bold: true, after: 360 }));
     blocks.push(new Paragraph({
@@ -438,7 +476,8 @@ function declarationBlock(d) {
     children: [new TextRun({ text, bold: opts.bold })],
   });
   return [
-    p(d.heading, { page: true, bold: true, before: 600, after: 600 }),
+    pageTopLine(true, 240),
+    p(d.heading, { bold: true, after: 600 }),
     p(d.author, { after: 0 }),
     p(d.authorLabel, { after: 360 }),
     p(d.title, { after: 0 }),
@@ -452,11 +491,10 @@ function declarationBlock(d) {
 function tocBlock() {
   const heading = new Paragraph({
     alignment: AlignmentType.CENTER,
-    pageBreakBefore: true,
-    spacing: { before: 240, after: 240 },
+    spacing: { before: 0, after: 360 },
     children: [new TextRun({ text: L.toc, bold: true })],
   });
-  return [heading, new TableOfContents("Содержание", { hyperlink: true, headingStyleRange: "1-2" })];
+  return [pageTopLine(), heading, new TableOfContents("Содержание", { hyperlink: true, headingStyleRange: "1-2" })];
 }
 
 // --- Документ ----------------------------------------------------------------
@@ -464,36 +502,53 @@ function tocBlock() {
 // Альбомная страница: текст 25 × 17 см.
 const LAND_W = Math.floor(((PAGE.height - MARGIN.left - MARGIN.right) / 1440) * 96);
 const LAND_H = Math.floor(((PAGE.width - MARGIN.top - MARGIN.bottom) / 1440) * 96) - 160;
+// Лист с одной диаграммой: высота текста 971 px (книжный) и 642 px (альбомный) минус подпись.
+const DIAGRAM_H = 900;
+const LAND_DIAGRAM_H = Math.floor(((PAGE.width - MARGIN.top - MARGIN.bottom) / 1440) * 96) - 70;
 
 // Номер страницы — в правом верхнем углу; на титульном листе не ставится.
+const emptyHeader = () => new Header({ children: [new Paragraph({ children: [] })] });
 const headers = {
-  first: new Header({ children: [new Paragraph({ children: [] })] }),
+  first: emptyHeader(),
   default: new Header({ children: [new Paragraph({
     alignment: AlignmentType.RIGHT,
     children: [new TextRun({ children: [PageNumber.CURRENT] })],
   })] }),
 };
 const sections = [];
-function pushSection(children, landscape = false) {
+// С какого номера продолжить нумерацию в следующем разделе документа (после декларации — с 2).
+let pendingStart;
+// extra.noNumbers — раздел без номеров страниц (титул и декларация).
+function pushSection(children, landscape = false, extra = {}) {
   if (!children.length) return;
+  const startAt = extra.noNumbers ? undefined : pendingStart;
+  if (!extra.noNumbers) pendingStart = undefined;
   sections.push({
     properties: {
-      titlePage: sections.length === 0,
+      titlePage: sections.length === 0 && !extra.noNumbers,
       page: {
         size: landscape ? { ...PAGE, orientation: PageOrientation.LANDSCAPE } : PAGE,
         margin: { ...MARGIN, header: 567, footer: 567 },
+        ...(startAt ? { pageNumbers: { start: startAt } } : {}),
       },
     },
-    headers,
+    headers: extra.noNumbers ? { default: emptyHeader(), first: emptyHeader() } : headers,
     children,
   });
 }
 
 let sectionNo = null;
 let pointNo = 0;
-let current = [
-  ...titlePage(input.titleLines), ...declarationBlock(input.declaration), ...annotationBlock(input.annotation), ...tocBlock(),
-];
+let current;
+if (input.declaration) {
+  // Титул — страница 1 без номера. Декларация стоит сразу после титула (Рекомендации 2026/27, п. 3.2),
+  // но в нумерацию не входит и номера не имеет (Правила ЕГУ, п. 2.2): аннотация — страница 2.
+  pushSection([...titlePage(input.titleLines), ...declarationBlock(input.declaration)], false, { noNumbers: true });
+  pendingStart = 2;
+  current = [...annotationBlock(input.annotation, { firstOnNewSection: true }), ...tocBlock()];
+} else {
+  current = [...titlePage(input.titleLines), ...annotationBlock(input.annotation), ...tocBlock()];
+}
 let startsSection = false;
 for (const file of input.sections) {
   const tokens = marked.lexer(withCitations(fs.readFileSync(path.join(DIR, file), "utf8")));
@@ -506,7 +561,8 @@ for (const file of input.sections) {
       if (!segment.length) return;
       if (wide) {
         pushSection(current, false);
-        pushSection(blocks(segment, { textWidth: LAND_TEXT_WIDTH }), true);
+        // Альбомный раздел и так начинается с нового листа: заголовок приложения внутри него — без разрыва.
+        pushSection(blocks(segment, { textWidth: LAND_TEXT_WIDTH, maxW: LAND_W, maxH: LAND_H, noBreakFirst: true }), true);
         current = [];
       } else {
         current.push(...blocks(segment, { noBreakFirst: startsSection }));
@@ -539,11 +595,17 @@ for (const file of input.sections) {
   for (const group of groups.slice(1)) {
     const code = group.find((x) => x.type === "code" && x.lang === "mermaid");
     const size = code ? pngSize(diagramFile(code.text)) : { w: 1, h: 1 };
-    const landscape = size.w / size.h > 1.15;
-    // Место под заголовок приложения и абзацы пояснения: ~1 строка ≈ 36 px.
-    const extra = group.filter((x) => x.type === "heading" || x.type === "paragraph")
-      .reduce((n, x) => n + (x.type === "heading" ? 3 : Math.ceil((x.text || "").length / 85) + 1), 0);
-    const box = landscape ? { maxW: LAND_W, maxH: LAND_H - extra * 18 } : { maxW: MAX_IMG_W, maxH: MAX_IMG_H - extra * 36 };
+    // Место под заголовок приложения и абзацы пояснения: строка текста ≈ 24 px, с запасом — 28.
+    // Диаграмма занимает остальной лист: чем она крупнее, тем читаемее надписи в печати.
+    // В строке книжного листа ≈ 85 знаков, альбомного ≈ 135.
+    const lines = (perLine) => group.filter((x) => x.type === "heading" || x.type === "paragraph")
+      .reduce((n, x) => n + (x.type === "heading" ? 3 : Math.ceil((x.text || "").length / perLine) + 1), 0);
+    const portrait = { maxW: MAX_IMG_W, maxH: DIAGRAM_H - lines(85) * 28 };
+    const wide = { maxW: LAND_W, maxH: LAND_DIAGRAM_H - lines(135) * 24 };
+    // Ориентация — та, на которой диаграмма выходит крупнее.
+    const scale = (b) => Math.min(b.maxW / size.w, b.maxH / size.h);
+    const landscape = scale(wide) > scale(portrait);
+    const box = landscape ? wide : portrait;
     if (current.length) {
       pushSection(current, false);
       current = [];
@@ -559,26 +621,35 @@ const doc = new Document({
   creator: input.author,
   title: input.docTitle,
   styles: {
-    default: { document: { run: { font: FONT, size: BODY_SIZE }, paragraph: { spacing: { after: 120, line: 360 } } } },
-    paragraphStyles: [
-      { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true,
+    // Заголовки — через стили по умолчанию: библиотека тогда не добавляет свои синие Heading 1–4, и
+    // Word не видит двух стилей с одним именем (в PDF из LibreOffice разницы нет, в Word — была бы).
+    default: {
+      document: { run: { font: FONT, size: BODY_SIZE }, paragraph: { spacing: { after: 120, line: 360 } } },
+      heading1: {
         run: { font: FONT, size: BODY_SIZE, bold: true, color: "000000" },
-        paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 240, after: 360, line: 360 }, keepNext: true, outlineLevel: 0 } },
-      { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true,
+        paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 240, after: 360, line: 360 }, keepNext: true, outlineLevel: 0 },
+      },
+      heading2: {
         run: { font: FONT, size: BODY_SIZE, bold: true, color: "000000" },
-        paragraph: { indent: { firstLine: INDENT }, spacing: { before: 360, after: 240, line: 360 }, keepNext: true, outlineLevel: 1 } },
-      { id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", quickFormat: true,
+        paragraph: { indent: { firstLine: INDENT }, spacing: { before: 360, after: 240, line: 360 }, keepNext: true, outlineLevel: 1 },
+      },
+      heading3: {
         run: { font: FONT, size: BODY_SIZE, bold: true, color: "000000" },
-        paragraph: { indent: { firstLine: INDENT }, spacing: { before: 240, after: 120, line: 360 }, keepNext: true, outlineLevel: 2 } },
-      { id: "Heading4", name: "Heading 4", basedOn: "Normal", next: "Normal", quickFormat: true,
+        paragraph: { indent: { firstLine: INDENT }, spacing: { before: 240, after: 120, line: 360 }, keepNext: true, outlineLevel: 2 },
+      },
+      heading4: {
         run: { font: FONT, size: BODY_SIZE, bold: true, italics: true, color: "000000" },
-        paragraph: { indent: { firstLine: INDENT }, spacing: { before: 200, after: 80, line: 360 }, keepNext: true, outlineLevel: 3 } },
+        paragraph: { indent: { firstLine: INDENT }, spacing: { before: 200, after: 80, line: 360 }, keepNext: true, outlineLevel: 3 },
+      },
+    },
+    paragraphStyles: [
+      // Содержание — с интервалом 1,5, как основной текст (Правила ЕГУ, п. 2.1).
       { id: "TOC1", name: "toc 1", basedOn: "Normal", next: "Normal",
         run: { font: FONT, size: BODY_SIZE },
-        paragraph: { spacing: { before: 60, after: 0, line: 300 }, tabStops: [{ type: TabStopType.RIGHT, position: TEXT_WIDTH, leader: "dot" }] } },
+        paragraph: { spacing: { before: 0, after: 0, line: 360 }, tabStops: [{ type: TabStopType.RIGHT, position: TEXT_WIDTH, leader: "dot" }] } },
       { id: "TOC2", name: "toc 2", basedOn: "Normal", next: "Normal",
         run: { font: FONT, size: 24 },
-        paragraph: { spacing: { before: 0, after: 0, line: 300 }, tabStops: [{ type: TabStopType.RIGHT, position: TEXT_WIDTH, leader: "dot" }] } },
+        paragraph: { spacing: { before: 0, after: 0, line: 360 }, tabStops: [{ type: TabStopType.RIGHT, position: TEXT_WIDTH, leader: "dot" }] } },
     ],
   },
   numbering: {

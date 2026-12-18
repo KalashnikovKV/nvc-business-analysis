@@ -1,8 +1,8 @@
-# Appendix 7. Statements
+# Appendix 8. Statements
 
-**Use of artificial intelligence tools.** The tools and their purposes are listed in Table A.7.1.
+**Use of artificial intelligence tools.** The tools and their purposes are listed in Table A.8.1.
 
-Table A.7.1. Use of AI tools
+Table A.8.1. Use of AI tools
 
 | Tool | Purpose | Parts of the project |
 |------|---------|----------------------|

@@ -76,7 +76,7 @@ Table A.6.6. Cloud (`neuralVideoCartography/docs/cloud.md`)
 | Restarts, fault-tolerance test, least privilege, cost control | Met | Restart policies and health checks; worker stop test; three role assignments |
 | Reachable during the whole evaluation | Met | The VM stays on for each review period, the last one until 23 December 2026, and is switched off between them |
 | Cloud-native monitoring | Partly | Prometheus and Grafana on the VM, not Azure Monitor |
-| Screenshots of the resources | Not done | To be added by the owner |
+| Screenshots of the resources | Not done | Not kept: the resources are code in `deploy/azure/main.bicep` and are listed in `docs/cloud.md` |
 
 Table A.6.7. API documentation (`neuralVideoCartography/docs/api/README.md`)
 

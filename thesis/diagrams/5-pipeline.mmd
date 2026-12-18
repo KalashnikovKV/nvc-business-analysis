@@ -1,12 +1,13 @@
-flowchart LR
-  push["Push or<br/>pull request"] --> lint
+%%{init: {"themeVariables": {"fontSize": "20px"}, "flowchart": {"rankSpacing": 36, "nodeSpacing": 30}}}%%
+flowchart TB
+  push["Push or pull request"] --> ci
   subgraph ci["GitHub Actions in each repository"]
     direction LR
     lint["Lint and<br/>format"] --> test["Types, audit,<br/>tests with coverage"] --> build["Wheel, Docker images,<br/>iOS app"]
   end
-  build --> artifacts[("Artifacts: reports,<br/>site, simulator app")]
-  deploy["server.sh deploy<br/>run by hand"] --> gate{"Committed<br/>and CI green?"}
-  ci -.->|"result"| gate
+  ci --> artifacts[("Artifacts: reports,<br/>site, simulator app")]
+  ci -.->|"result"| gate{"Committed<br/>and CI green?"}
+  deploy["server.sh deploy<br/>run by hand"] --> gate
   gate -->|"no"| refused["Refused"]
   gate -->|"yes"| release["Ship, .env from Key Vault,<br/>backup, rebuild, health check"]
   release --> vm["Azure VM"]

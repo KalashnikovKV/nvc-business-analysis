@@ -12,12 +12,14 @@ references.json блока BA плюс thesis/references-extra.json; в спис
 DOCX рисует scripts/build-docx.mjs, PDF — LibreOffice, как и для блока BA.
 """
 
+import html
 import importlib.util
 import json
 import re
 import shutil
 import subprocess
 import tempfile
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,13 +45,15 @@ SECTIONS = [
     "04-retrospective.md",
     "05-conclusion.md",
     "06-references.md",  # генерируется
+    "06a-appendices.md",  # лист APPENDICES перед приложениями (Рекомендации, п. 7.4)
     "07-appendix-1-diagrams.md",  # генерируется из en/05
     "08-appendix-2-analogs.md",  # генерируется из en/01, табл. 1.3
     "09-appendix-3-requirement-tables.md",
     "10-appendix-4-backlog.md",  # генерируется из en/04
     "11-appendix-5-user-guide.md",
     "12-appendix-6-criteria-checklists.md",
-    "13-appendix-7-statements.md",
+    "13-appendix-7-database-schema.md",
+    "14-appendix-8-statements.md",  # заявления — последнее приложение (Рекомендации, прил. 4)
 ]
 
 # Титульный лист — Рекомендации, прил. 1 (по образцу прил. 1, п. 1.4 Правил ЕГУ): строки по центру,
@@ -101,9 +105,9 @@ ABSTRACT = {
         "by document analysis, a literature review and benchmarking. The solution consists of an iPhone app (Expo, "
         "ARKit, LiDAR), a Python pipeline with Open3D depth fusion, a FastAPI service with PostgreSQL and RabbitMQ, "
         "and a React and three.js web client, deployed in Microsoft Azure.",
-        "The service works on real captures. Two suitable reference captures give walkable maps of about 10,000 "
-        "triangles with a collision mesh of a quarter of that size in 10 to 15 seconds, and two unsuitable captures "
-        "are rejected with a reason. A usability test with real users is the next step.",
+        "The service works on real captures. A real reference capture gives a walkable map of about 10,000 "
+        "triangles with a collision mesh of a quarter of that size in 10 to 15 seconds, and two unsuitable variants "
+        "made from it are rejected with a reason. A usability test with real users is the next step.",
     ],
 }
 RESUME = {
@@ -124,9 +128,9 @@ RESUME = {
         "обзором литературы и сравнением аналогов. Решение включает приложение для iPhone (Expo, ARKit, LiDAR), "
         "конвейер на Python со слиянием глубины в Open3D, сервис на FastAPI с PostgreSQL и RabbitMQ и веб-клиент на "
         "React и three.js; система развёрнута в Microsoft Azure.",
-        "Сервис работает на реальных съёмках. Две пригодные эталонные съёмки дают проходимые карты около 10 000 "
-        "треугольников с опорой в четверть этого объёма за 10–15 секунд, а две непригодные отклоняются с причиной. "
-        "Следующий шаг — проверка удобства на реальных пользователях.",
+        "Сервис работает на реальных съёмках. Реальная эталонная съёмка даёт проходимую карту около 10 000 "
+        "треугольников с опорой в четверть этого объёма за 10–15 секунд, а два непригодных варианта, сделанных из "
+        "неё, отклоняются с причиной. Следующий шаг — проверка удобства на реальных пользователях.",
     ],
 }
 
@@ -182,6 +186,14 @@ def build_appendices() -> None:
     text = (EN / "05-appendix-b-diagrams.md").read_text()
     text = text.replace("# Appendix 2. Diagrams", "# Appendix 1. Diagrams")
     text = re.sub(r"\bA\.2\.(\d+)", r"A.1.\1", text)
+    # Условия отказа — табл. 2.10 в бизнес-анализе и табл. 2.4 в записке (диаграмма TO-BE ссылается на них).
+    text = text.replace("Table 2.10", "Table 2.4")
+    # Высокие блок-схемы (AS-IS, TO-BE, деятельность UC-1): крупнее шрифт и плотнее узлы, иначе на листе A4
+    # надписи выходят в 3–5 пт.
+    text = re.sub(r"```mermaid\n(flowchart T[BD]\n)",
+                  "```mermaid\n%%{init: {\"themeVariables\": {\"fontSize\": \"22px\"}, "
+                  "\"flowchart\": {\"rankSpacing\": 32, \"nodeSpacing\": 30, "
+                  "\"subGraphTitleMargin\": {\"top\": 8, \"bottom\": 16}}}}%%\n\\1", text)
     # The diagrams show the process agreed before development; the one that changed is marked
     # under its own picture, so the other diagrams keep their full size.
     caption = 'Image A.1.6. System sequence diagram of UC-2 "Check the map in the browser"\n'
@@ -198,11 +210,12 @@ def build_appendices() -> None:
     if not block:
         raise SystemExit("В en/01 не найдена таблица 1.3")
     body = block.group(1).replace("Table 1.3. Comparison of analogs by criteria", "Table A.2.1. Comparison of analogs by criteria")
+    # Заголовок и вводный абзац — на том же альбомном листе, что и таблица: иначе книжный лист почти пуст.
     (THESIS / "08-appendix-2-analogs.md").write_text(
-        "# Appendix 2. Comparison of analogs\n\n"
+        "<!-- landscape -->\n# Appendix 2. Comparison of analogs\n\n"
         "The criteria follow the losses of the current process (Table 1.1). The analogs are assessed from public "
         "descriptions and documentation; the NVC Maps column shows the values reached by the released product "
-        "(section 4).\n\n<!-- landscape -->\n" + body.replace("NVC Maps (target, planned)", "NVC Maps (released)")
+        "(section 4).\n\n" + body.lstrip("\n").replace("NVC Maps (target, planned)", "NVC Maps (released)")
         + "<!-- /landscape -->\n")
 
     # Приложение 3: таблицы большого объёма из главы 2 BA — стейкхолдеры, NFR, риски (п. 4.5).
@@ -261,6 +274,12 @@ def headings() -> list[tuple[int, str, str]]:
     return out
 
 
+def printed_pages(pdf: Path, heads: list[tuple[int, str, str]]) -> list[int]:
+    """Номера страниц для содержания. Декларация стоит после титула, но в нумерацию не входит
+    (Правила ЕГУ, п. 2.2), поэтому напечатанный номер на 1 меньше номера листа в PDF."""
+    return [page - 1 for page in ba.heading_pages(pdf, heads, LABELS["toc"])]
+
+
 def build_docx(refs: dict) -> None:
     if not ba.SOFFICE.is_file():
         raise SystemExit("Нужен LibreOffice: brew install --cask libreoffice")
@@ -278,9 +297,9 @@ def build_docx(refs: dict) -> None:
     with tempfile.TemporaryDirectory(prefix="nvc-thesis-") as tmp:
         folder = Path(tmp)
         ba.fill_toc(OUT, heads, ["00"] * len(heads))
-        pages = ba.heading_pages(ba.docx_to_pdf(OUT, folder), heads, LABELS["toc"])
+        pages = printed_pages(ba.docx_to_pdf(OUT, folder), heads)
         ba.fill_toc(OUT, heads, pages)
-        check = ba.heading_pages(ba.docx_to_pdf(OUT, folder), heads, LABELS["toc"])
+        check = printed_pages(ba.docx_to_pdf(OUT, folder), heads)
         if check != pages:
             ba.fill_toc(OUT, heads, check)
         preview = ba.docx_to_pdf(OUT, folder)
@@ -290,13 +309,29 @@ def build_docx(refs: dict) -> None:
 
 
 def volume() -> None:
-    """Объём основного текста (Введение — Заключение) в знаках с пробелами: норма 36 000–54 000."""
+    """Объём основного текста (Введение — Заключение): норма 20–30 листов и 36 000–54 000 знаков с пробелами
+    (Рекомендации, п. 6.1). Знаки считаются по DOCX: текст абзацев, таблиц и подписей; сноски — отдельно."""
     pages = ba.pdf_pages(PDF)
     starts = [re.sub(r"^\d+\s*", "", p.strip()) for p in pages]
     start = next(i for i, s in enumerate(starts) if s.startswith("INTRODUCTION"))
     end = next(i for i, s in enumerate(starts) if i > start and s.startswith("REFERENCES"))
-    chars = sum(len(s) for s in starts[start:end])
-    print(f"основной текст: страницы {start + 1}–{end} ({end - start} стр.), ≈ {chars} знаков с пробелами")
+    with zipfile.ZipFile(OUT) as z:
+        doc = z.read("word/document.xml").decode()
+        notes_xml = z.read("word/footnotes.xml").decode()
+    # Текст из XML: сущности (&amp;, &quot;) — один знак, как в документе.
+    words = lambda xml: html.unescape("".join(re.findall(r"<w:t(?: [^>]*)?>([^<]*)</w:t>", xml)))
+    paras = re.findall(r"<w:p[ >].*?</w:p>", doc, flags=re.DOTALL)
+    first = next(i for i, p in enumerate(paras) if words(p).strip() == "INTRODUCTION")
+    last = next(i for i, p in enumerate(paras) if i > first and words(p).strip() == "REFERENCES")
+    body = paras[first:last]
+    notes = {m.group(1): words(m.group(2)).strip() for m in re.finditer(
+        r'<w:footnote [^>]*w:id="(\d+)"[^>]*>(.*?)</w:footnote>', notes_xml, flags=re.DOTALL)}
+    refs = [r for p in body for r in re.findall(r'<w:footnoteReference w:id="(\d+)"', p)]
+    text = sum(len(words(p)) for p in body)
+    with_notes = text + sum(len(notes[r]) for r in refs)
+    # Лист PDF j (с 1) — это напечатанная страница j − 1: декларация в нумерацию не входит.
+    print(f"основной текст: страницы {start}–{end - 1} ({end - start} стр.), {text} знаков с пробелами "
+          f"без сносок, {with_notes} со сносками")
 
 
 if __name__ == "__main__":

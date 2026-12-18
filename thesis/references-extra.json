@@ -50,7 +50,7 @@
   {
     "key": "bicepDocs",
     "bib": "Microsoft. “What Is Bicep?” Microsoft Learn. Accessed November 30, 2026. https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview.",
-    "note": "Microsoft, “What Is Bicep?,” Microsoft Learn, accessed November 30, 2026, https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview.",
+    "note": "Microsoft, “What Is Bicep?” Microsoft Learn, accessed November 30, 2026, https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview.",
     "short": "Microsoft, “What Is Bicep?”"
   },
   {
@@ -64,5 +64,11 @@
     "bib": "Lin, Haotong, Sida Peng, Jingxiao Chen, Songyou Peng, Jiaming Sun, Minghuan Liu, Hujun Bao, Jiashi Feng, Xiaowei Zhou, and Bingyi Kang. “Prompting Depth Anything for 4K Resolution Accurate Metric Depth Estimation.” In *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)*. 2025.",
     "note": "Haotong Lin et al., “Prompting Depth Anything for 4K Resolution Accurate Metric Depth Estimation,” in *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)* (2025).",
     "short": "Lin et al., “Prompting Depth Anything.”"
+  },
+  {
+    "key": "iphoneModels",
+    "bib": "Apple Inc. “Identify Your iPhone Model.” Apple Support. Accessed December 18, 2026. https://support.apple.com/en-us/108044.",
+    "note": "Apple Inc., “Identify Your iPhone Model,” Apple Support, accessed December 18, 2026, https://support.apple.com/en-us/108044.",
+    "short": "Apple, “Identify Your iPhone Model.”"
   }
 ]

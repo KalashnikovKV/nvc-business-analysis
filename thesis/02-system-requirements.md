@@ -1,6 +1,6 @@
 # 2. System Requirements
 
-This chapter gives the requirements in the form in which they were agreed before development. Several of them changed once the product met real use, and section 4.2 explains these changes.
+This section gives the requirements in the form in which they were agreed before development. Several of them changed once the product met real use, and section 4.2 explains these changes.
 
 ## 2.1. Vision and goals
 
@@ -82,7 +82,7 @@ Table 2.4. Build rejection conditions
 
 ## 2.6. Use case scenarios
 
-In the first scenario (UC-1) the operator opens the Scan tab, points the phone at the floor, starts recording and walks around the 0.8 × 0.8 m zone for 10 to 30 seconds. The app checks the recording and shows "ready", the operator sends it, and the server answers with a job in the status "queued". If the check fails, the app shows the reason and offers only a retake. If the connection drops during the upload, the operator simply sends the capture again and receives the job that was already created. The sequence diagram and the activity diagram of this scenario are given in Images A.1.5 and A.1.7.
+The use cases are shown in Image A.1.4. In the first scenario (UC-1) the operator opens the Scan tab, points the phone at the floor, starts recording and walks around the 0.8 × 0.8 m zone for 10 to 30 seconds. The app checks the recording and shows "ready", the operator sends it, and the server answers with a job in the status "queued". If the check fails, the app shows the reason and offers only a retake. If the connection drops during the upload, the operator simply sends the capture again and receives the job that was already created. The sequence diagram and the activity diagram of this scenario are given in Images A.1.5 and A.1.7.
 
 In the second scenario (UC-2) the builder opens the service on a computer, signs in through the phone and opens a ready job. After reading the report, the builder walks the character from edge to edge and downloads the package. A rejected job shows its reason and offers neither a walk nor a download (Image A.1.6).
 
@@ -100,6 +100,6 @@ Open libraries are used under their licences: Open3D and trimesh under MIT, PyTo
 
 Seven risks were assessed (Appendix 3, Table A.3.3). The most serious are a map with holes (R1) and a collision mesh that does not hold the character (R2). They are reduced by the small zone, mandatory poses and depth, rejection instead of arbitrary geometry and the walk check. A reviewer without a LiDAR phone (R3) is covered by sample captures. The risk that the persona does not match real users (R6) remains open, because no interviews were held.
 
-## 2.10. Chapter conclusions
+## 2.10. Summary
 
-The requirements turn the problems of Chapter 1 into four measurable goals, 20 user stories and nine rejection conditions. The KPIs are checked on four reference captures: S1 and S2 must give walkable maps within the budget, and N1 and N2 must be rejected with a reason.
+The requirements turn the problems of section 1 into four measurable goals, 20 user stories and nine rejection conditions. The KPIs are checked on four reference captures: S1 and S2 must give walkable maps within the budget, and N1 and N2 must be rejected with a reason.

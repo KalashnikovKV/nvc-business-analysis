@@ -20,7 +20,7 @@ Table 3.1. Technology stack
 
 The build pipeline runs in a child process of the worker. It reads the video, the poses, the metadata and the depth frames and checks that the poses match the video. Then it fuses the LiDAR depth in a TSDF grid [@curless1996; @newcombe2011], crops the 80 × 80 cm zone above the supporting surface and extracts the surface with marching cubes [@lorensen1987], closing small holes. The visual mesh is simplified to at most 50,000 triangles and the collision mesh to at most a quarter of the visual mesh's faces [@garland1997], and the package is written in sensor metres with Y up and a scale of 1, as glTF requires [@gltf]. After the simplification every vertex takes its colour again from the full-size video frames, from the few that see it best, because the fusion colours the surface from frames shrunk to the depth size. When a step fails, the pipeline raises an error with one of the reason codes from Table 2.4 and never invents a camera path. One addition is deliberate: by default the build lays a flat 80 × 80 cm "safety square" at floor level under the zone and drops the edge of the map down to it, so a character cannot fall into the void. The sensor did not measure this geometry, so it can be switched off for a capture in the phone's settings. In the same way, the collision mesh gets invisible walls on the edges of the zone, 1 m high, so a character stops at the edge instead of falling off; they are not in the visual mesh and can also be switched off in the phone's settings. Built without it, the sample S1 still covers 99.6 % of the zone with its collision mesh; in the physics walk test the character falls through nowhere and crosses the zone, but near one corner finds no flat place to stand for 5 seconds.
 
-One problem in the pipeline appeared only late in testing. The first maps looked almost black in the browser and in Godot, although the vertex colours were correct. The reason was the default material of glTF, which is fully metallic and therefore reflects almost nothing under ordinary lighting. Since then the pipeline writes its own matte material into `map.glb`, adds vertex normals and converts the colours to linear values, and the web client applies the same fix to maps built earlier.
+One problem in the pipeline appeared only late in testing. The first maps looked almost black in the browser and in Godot, although the vertex colours were correct. The reason was the default material of glTF, which is fully metallic [@gltf] and therefore reflects almost nothing under ordinary lighting. Since then the pipeline writes its own matte material into `map.glb`, adds vertex normals and converts the colours to linear values, and the web client applies the same fix to maps built earlier.
 
 The sections below describe each criterion as an architecture decision record with its context, decision, alternatives and consequences [@nygard2011].
 
@@ -30,13 +30,13 @@ The sections below describe each criterion as an architecture decision record wi
 
 **Decision.** I built the service with FastAPI in three layers. Routes handle only HTTP, the domain layer holds the rules without HTTP or SQL, and repositories contain all queries and ORM entities. Builds run in a separate worker. In the first versions the worker took jobs from a queue table in the database, and the job of a crashed worker then waited until a timeout noticed it. In November 2026 I moved the queue to RabbitMQ. The worker takes one job id at a time and acknowledges it only after the outcome is saved [@rabbitmqConfirms], so a job is never lost with a worker: the broker gives it to the next worker, which builds it again once the interrupted build is 30 minutes old. Each build runs in a child process with a 15-minute limit, a memory limit and no database settings in its environment. Image 3.2 follows one job through this path.
 
-![Image 3.2. The way of a job through the queue](thesis/diagrams/2-sequence.png)
+![Image 3.2. The way of a job through the queue](thesis/diagrams/2-sequence.png "85%")
 
 Redis caches the lists that clients poll every few seconds and keeps the rate limits shared by all API processes. Prometheus, Alertmanager and Grafana watch the API, the worker and the broker. Before an upload is read, the service checks its size, the key or session, the right to upload and the rate limit, and it receives at most eight uploads at once. One owner can have at most three builds queued or running, which is enforced under a lock on the owner's row, and sending the same capture again returns the existing job. Tokens are random 256-bit values, and the service keeps only their SHA-256 hashes. Every write from a browser must come from the site itself (an Origin check), a JSON body is limited to 64 KB, every answer carries a content security policy and HSTS, and over HTTPS the session cookie has the `__Host-` prefix, so no other site under the same Azure domain can set it.
 
 **Alternatives.** Django brings accounts and an admin panel, which the product does not need. Running builds inside the API process would be simpler, but a crash or a 6 GB build would then stop the API. Celery and Kafka were also considered. For one queue with one kind of task, plain RabbitMQ with manual acknowledgement was enough.
 
-**Consequences.** The API stays responsive while builds run, and a failed build fails only its own job. Routes contain no SQL and no transactions. The price is three more services to run, and one worker builds only one job at a time, although more workers can share the queue. The service has 303 tests that cover 88 % of the code, with a threshold of 70 %; its 139 integration tests run against real PostgreSQL, Redis and RabbitMQ.
+**Consequences.** The API stays responsive while builds run, and a failed build fails only its own job. Routes contain no SQL and no transactions. The price is three more services to run, and one worker builds only one job at a time, although more workers can share the queue. The service has 304 tests that cover 88 % of the code, with a threshold of 70 %; its 140 integration tests run against real PostgreSQL, Redis and RabbitMQ.
 
 ## 3.3. Front-end
 
@@ -60,7 +60,7 @@ The phone app is written with Expo SDK 57 and React Navigation 7 and uses the sa
 
 **Decision.** The UX specification is a 67-page PDF in the repository. It starts from research: I coded 40 App Store reviews of four scanners and 9 developer forum threads with a fixed codebook, which gave seven findings and two personas, Anya who builds maps and Max who captures them. Each finding led to a product decision. Because people learn too late that a scan failed, the recording is checked on the phone before the upload. A rejection names its reason in one sentence and offers "Scan again", and sign-in needs no password because the phone is the key. The specification also covers three key scenarios with their errors (the main one is in Image 3.4), the navigation scheme, a shared design base and every screen of the phone (M0–M6) and the web (B0–B5) with empty, loading and error states, and it works as a clickable prototype.
 
-![Image 3.4. The main scenario of the phone app with its error branches](thesis/diagrams/3b-phone-flow.png)
+![Image 3.4. The main scenario of the phone app with its error branches](thesis/diagrams/3b-phone-flow.png "75%")
 
 **Alternatives.** Instead of drawing mock-ups in Figma, I generated them from code with the real interface texts, so the specification cannot show a message that the app does not have.
 
@@ -72,9 +72,9 @@ The specification ends with an accessibility checklist of 18 items against WCAG 
 
 **Context.** Several writers change the same records. The API creates captures and jobs, workers save results, and the team runs retention and erasure. A job must not be built twice, must not be handed out without its files and must not change its status out of order. Personal data has to stay minimal and erasable [@gdpr].
 
-**Decision.** The first version of the service, written at the beginning of November 2026, kept its jobs in SQLite. When the service needed separate roles, several workers and rules checked for every writer, I moved it to PostgreSQL 17 [@postgresDocs]. The schema is normalised to 3NF and has 16 tables. Most rules live in the database itself: keys, `CHECK` constraints (for example, a collision mesh can never have more triangles than its visual mesh), partial unique indexes, a trigger that allows only valid status changes, a status view and functions for retention and erasure. Three roles separate the schema owner, the application and read-only support, which sees e-mail addresses only in masked form, and no superuser is used at run time. The schema is created only by seven Alembic migrations written in plain SQL, and the code works with it through SQLAlchemy ORM entities and repositories. Image 3.5 shows the schema.
+**Decision.** The first version of the service, written at the beginning of November 2026, kept its jobs in SQLite. When the service needed separate roles, several workers and rules checked for every writer, I moved it to PostgreSQL 17 [@postgresDocs]. The schema is normalised to 3NF and has 16 tables. Most rules live in the database itself: keys, `CHECK` constraints (for example, a collision mesh can never have more triangles than its visual mesh), partial unique indexes, a trigger that allows only valid status changes, a status view and functions for retention and erasure. Three roles separate the schema owner, the application and read-only support, which sees e-mail addresses only in masked form, and no superuser is used at run time. The schema is created only by seven Alembic migrations written in plain SQL, and the code works with it through SQLAlchemy ORM entities and repositories. Image 3.5 shows the tables and their links; every column is given in Appendix 7.
 
-![Image 3.5. ER diagram of the job service database](../neuralVideoCartography/docs/database-schema.png)
+![Image 3.5. Tables of the job service database and the links between them](thesis/diagrams/7-database.png)
 
 **Alternatives.** Staying on SQLite was not possible because it has no roles and allows one writer at a time. MongoDB would have moved the links between captures, jobs and files into application code. Keeping the report as one JSON column would have left the metrics without types and checks.
 
@@ -88,7 +88,7 @@ The specification ends with an accessibility checklist of 18 items against WCAG 
 
 Image 3.6 shows the pipeline and the release of a commit.
 
-![Image 3.6. CI in each repository and the release of a commit](thesis/diagrams/5-pipeline.png)
+![Image 3.6. CI in each repository and the release of a commit](thesis/diagrams/5-pipeline.png "75%")
 
 **Alternatives.** Jenkins and a self-hosted runner both need a machine that is always on. Deploying from CI over SSH would put production access into GitHub, and Kubernetes is far heavier than one VM needs.
 
@@ -102,7 +102,7 @@ The image and CI install the exact package versions from `constraints.txt`, whic
 
 **Decision.** One Ubuntu 24.04 VM (`Standard_B2als_v2` with 2 vCPU, 4 GB of memory and 2 GB of swap) runs the same compose stack as a laptop, with Caddy providing HTTPS (Image 3.7). Secrets are stored in Azure Key Vault and database backups in Blob Storage, where they are deleted after 30 days. The VM reaches both through a managed identity, so no key is stored on the machine. The whole environment is described in Bicep [@bicepDocs], and every change is previewed with `what-if` first. The network security group opens only ports 80 and 443, and SSH is accepted only from my address. When the VM is not needed it is deallocated, and a running day costs about $1.1.
 
-![Image 3.7. Deployment in Microsoft Azure](thesis/diagrams/4-deployment.png)
+![Image 3.7. Deployment in Microsoft Azure](thesis/diagrams/4-deployment.png "80%")
 
 **Alternatives.** Container Apps, AKS and a managed PostgreSQL bill several components while they run, and a 6 GB build does not fit into the credit with them. Azure Monitor bills per gigabyte of logs. Terraform would work as well, but it needs a state file that Bicep does not.
 
@@ -114,7 +114,7 @@ In December I checked the environment for an attack from inside. Code that took 
 
 **Context.** Two clients and the reviewers call the service. Its security model with a device key, a QR sign-in and a reviewer link cannot be guessed from the routes, and the documentation has to stay correct while the code changes.
 
-**Decision.** The contract is generated, and the explanations are written by hand next to it (Image 3.8). FastAPI builds an OpenAPI 3.1 document [@openapi31] from the routes and models, with descriptions, security schemes and an example of every error, validation errors included. The command `nvc-service api-docs` writes this document to the repository together with a readable list of the 19 operations. A test fails when the committed document differs from the code, and CI lints it with Redocly. Guides, concept pages, an architecture description with sequence diagrams, a changelog (now at version 1.4.0) and example scripts with recorded answers explain what a list of endpoints cannot. The web client generates its TypeScript types from the same document, and Swagger UI is available at `/api/docs`.
+**Decision.** The contract is generated, and the explanations are written by hand next to it (Image 3.8). FastAPI builds an OpenAPI 3.1 document [@openapi31] from the routes and models, with descriptions, security schemes and an example of every error, validation errors included. The command `nvc-service api-docs` writes this document to the repository together with a readable list of the 19 operations. A test fails when the committed document differs from the code, and CI lints it with Redocly. Guides, concept pages, an architecture description with sequence diagrams, a changelog (now at version 1.4.1) and example scripts with recorded answers explain what a list of endpoints cannot. The web client generates its TypeScript types from the same document, and Swagger UI is available at `/api/docs`.
 
 ![Image 3.8. How the API reference is produced and checked](thesis/diagrams/6-api-docs.png)
 
@@ -128,6 +128,6 @@ Every 422 example in the document is a real answer: a test sends the request of 
 
 The service runs on the Azure VM at <https://nvc-maps.polandcentral.cloudapp.azure.com>, with the API reference at `/api/docs`, and is released with `server.sh deploy`, as described in section 3.6. The code is in three repositories on GitHub: `KalashnikovKV/neuralVideoCartography` (the service and the pipeline), `KalashnikovKV/nvc-walk` (the web client) and `KalashnikovKV/nvc-capture` (the phone app). The phone app is installed from Xcode with a free developer profile and is not published in the App Store. Reviewers receive one reviewer link; every browser that opens it gets a private workspace with the sample captures.
 
-## 3.10. Chapter conclusions
+## 3.10. Summary
 
 The system covers all seven criteria from the project application: back-end, front-end, refined UX, database, CI/CD, cloud and API documentation. The business rules are enforced in the database, in the service and in the pipeline. The three repositories have about 800 automated tests, and a release is refused unless CI of the service and of the web client, about 520 of them, has passed.

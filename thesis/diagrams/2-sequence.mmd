@@ -1,3 +1,4 @@
+%%{init: {"themeVariables": {"fontSize": "20px"}, "sequence": {"messageMargin": 22, "boxMargin": 6, "actorMargin": 40, "messageFontSize": 20, "actorFontSize": 20, "noteFontSize": 18, "mirrorActors": false}}}%%
 sequenceDiagram
   participant P as Phone
   participant A as API
@@ -5,14 +6,14 @@ sequenceDiagram
   participant Q as RabbitMQ
   participant W as Worker
   P->>A: POST /api/jobs (capture zip)
-  A->>DB: insert capture and job (queued), commit
-  A->>Q: publish job id (persistent, confirmed)
+  A->>DB: insert capture and job<br/>(queued), commit
+  A->>Q: publish job id<br/>(persistent, confirmed)
   A-->>P: 201 job (queued)
   Q->>W: job id
   W->>DB: claim: queued → running
-  W->>W: build in a child process
-  W->>DB: metrics, files, status ready / failed (one transaction)
+  W->>W: build in a<br/>child process
+  W->>DB: metrics, files, status<br/>ready / failed (one transaction)
   W->>Q: ack
-  Note over Q,W: no ack (worker died) → the job goes to the next worker
-  P->>A: GET /api/jobs (every 5 s while building)
+  Note over Q,W: no ack (worker died):<br/>the job goes to the next worker
+  P->>A: GET /api/jobs<br/>(every 5 s while building)
   A-->>P: status and reason

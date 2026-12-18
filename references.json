@@ -7,38 +7,38 @@
   },
   {
     "key": "newcombe2011",
-    "bib": "Newcombe, Richard A., Shahram Izadi, Otmar Hilliges, David Molyneaux, David Kim, Andrew J. Davison, Pushmeet Kohli, Jamie Shotton, Steve Hodges, and Andrew Fitzgibbon. “KinectFusion: Real-Time Dense Surface Mapping and Tracking.” In *Proceedings of the 10th IEEE International Symposium on Mixed and Augmented Reality (ISMAR)*, 127–36. 2011.",
-    "note": "Richard A. Newcombe et al., “KinectFusion: Real-Time Dense Surface Mapping and Tracking,” in *Proceedings of the 10th IEEE International Symposium on Mixed and Augmented Reality (ISMAR)* (2011), 127–36.",
+    "bib": "Newcombe, Richard A., Shahram Izadi, Otmar Hilliges, David Molyneaux, David Kim, Andrew J. Davison, Pushmeet Kohli, Jamie Shotton, Steve Hodges, and Andrew Fitzgibbon. “KinectFusion: Real-Time Dense Surface Mapping and Tracking.” In *Proceedings of the 10th IEEE International Symposium on Mixed and Augmented Reality (ISMAR)*, 127–36. 2011. doi: 10.1109/ISMAR.2011.6092378.",
+    "note": "Richard A. Newcombe et al., “KinectFusion: Real-Time Dense Surface Mapping and Tracking,” in *Proceedings of the 10th IEEE International Symposium on Mixed and Augmented Reality (ISMAR)* (2011), 127–36, doi: 10.1109/ISMAR.2011.6092378.",
     "short": "Newcombe et al., “KinectFusion.”"
   },
   {
     "key": "curless1996",
-    "bib": "Curless, Brian, and Marc Levoy. “A Volumetric Method for Building Complex Models from Range Images.” In *Proceedings of the 23rd Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH)*, 303–12. 1996.",
-    "note": "Brian Curless and Marc Levoy, “A Volumetric Method for Building Complex Models from Range Images,” in *Proceedings of the 23rd Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH)* (1996), 303–12.",
+    "bib": "Curless, Brian, and Marc Levoy. “A Volumetric Method for Building Complex Models from Range Images.” In *Proceedings of the 23rd Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH)*, 303–12. 1996. doi: 10.1145/237170.237269.",
+    "note": "Brian Curless and Marc Levoy, “A Volumetric Method for Building Complex Models from Range Images,” in *Proceedings of the 23rd Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH)* (1996), 303–12, doi: 10.1145/237170.237269.",
     "short": "Curless and Levoy, “Volumetric Method.”"
   },
   {
     "key": "lorensen1987",
-    "bib": "Lorensen, William E., and Harvey E. Cline. “Marching Cubes: A High Resolution 3D Surface Construction Algorithm.” *ACM SIGGRAPH Computer Graphics* 21, no. 4 (1987): 163–69.",
-    "note": "William E. Lorensen and Harvey E. Cline, “Marching Cubes: A High Resolution 3D Surface Construction Algorithm,” *ACM SIGGRAPH Computer Graphics* 21, no. 4 (1987): 163–69.",
+    "bib": "Lorensen, William E., and Harvey E. Cline. “Marching Cubes: A High Resolution 3D Surface Construction Algorithm.” *ACM SIGGRAPH Computer Graphics* 21, no. 4 (1987): 163–69. doi: 10.1145/37402.37422.",
+    "note": "William E. Lorensen and Harvey E. Cline, “Marching Cubes: A High Resolution 3D Surface Construction Algorithm,” *ACM SIGGRAPH Computer Graphics* 21, no. 4 (1987): 163–69, doi: 10.1145/37402.37422.",
     "short": "Lorensen and Cline, “Marching Cubes.”"
   },
   {
     "key": "garland1997",
-    "bib": "Garland, Michael, and Paul S. Heckbert. “Surface Simplification Using Quadric Error Metrics.” In *Proceedings of the 24th Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH)*, 209–16. 1997.",
-    "note": "Michael Garland and Paul S. Heckbert, “Surface Simplification Using Quadric Error Metrics,” in *Proceedings of the 24th Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH)* (1997), 209–16.",
+    "bib": "Garland, Michael, and Paul S. Heckbert. “Surface Simplification Using Quadric Error Metrics.” In *Proceedings of the 24th Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH)*, 209–16. 1997. doi: 10.1145/258734.258849.",
+    "note": "Michael Garland and Paul S. Heckbert, “Surface Simplification Using Quadric Error Metrics,” in *Proceedings of the 24th Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH)* (1997), 209–16, doi: 10.1145/258734.258849.",
     "short": "Garland and Heckbert, “Surface Simplification.”"
   },
   {
     "key": "kerbl2023",
-    "bib": "Kerbl, Bernhard, Georgios Kopanas, Thomas Leimkühler, and George Drettakis. “3D Gaussian Splatting for Real-Time Radiance Field Rendering.” *ACM Transactions on Graphics* 42, no. 4 (2023): art. 139.",
-    "note": "Bernhard Kerbl et al., “3D Gaussian Splatting for Real-Time Radiance Field Rendering,” *ACM Transactions on Graphics* 42, no. 4 (2023): art. 139.",
+    "bib": "Kerbl, Bernhard, Georgios Kopanas, Thomas Leimkühler, and George Drettakis. “3D Gaussian Splatting for Real-Time Radiance Field Rendering.” *ACM Transactions on Graphics* 42, no. 4 (2023): art. 139. doi: 10.1145/3592433.",
+    "note": "Bernhard Kerbl et al., “3D Gaussian Splatting for Real-Time Radiance Field Rendering,” *ACM Transactions on Graphics* 42, no. 4 (2023): art. 139, doi: 10.1145/3592433.",
     "short": "Kerbl et al., “3D Gaussian Splatting.”"
   },
   {
     "key": "luetzenburg2021",
-    "bib": "Luetzenburg, Gregor, Aart Kroon, and Anders A. Bjørk. “Evaluation of the Apple iPhone 12 Pro LiDAR for an Application in Geosciences.” *Scientific Reports* 11 (2021): art. 22221.",
-    "note": "Gregor Luetzenburg, Aart Kroon, and Anders A. Bjørk, “Evaluation of the Apple iPhone 12 Pro LiDAR for an Application in Geosciences,” *Scientific Reports* 11 (2021): art. 22221.",
+    "bib": "Luetzenburg, Gregor, Aart Kroon, and Anders A. Bjørk. “Evaluation of the Apple iPhone 12 Pro LiDAR for an Application in Geosciences.” *Scientific Reports* 11 (2021): art. 22221. doi: 10.1038/s41598-021-01763-9.",
+    "note": "Gregor Luetzenburg, Aart Kroon, and Anders A. Bjørk, “Evaluation of the Apple iPhone 12 Pro LiDAR for an Application in Geosciences,” *Scientific Reports* 11 (2021): art. 22221, doi: 10.1038/s41598-021-01763-9.",
     "short": "Luetzenburg, Kroon, and Bjørk, “Evaluation of the Apple iPhone 12 Pro LiDAR.”"
   },
   {
@@ -55,8 +55,8 @@
   },
   {
     "key": "gdpr",
-    "bib": "European Parliament and Council of the European Union. “Regulation (EU) 2016/679 on the Protection of Natural Persons with Regard to the Processing of Personal Data (General Data Protection Regulation).” *Official Journal of the European Union* L 119 (May 4, 2016): 1–88.",
-    "note": "European Parliament and Council of the European Union, “Regulation (EU) 2016/679 (General Data Protection Regulation),” *Official Journal of the European Union* L 119 (May 4, 2016): 1–88.",
+    "bib": "European Parliament and Council of the European Union. “Regulation (EU) 2016/679 on the Protection of Natural Persons with Regard to the Processing of Personal Data (General Data Protection Regulation).” *Official Journal of the European Union* L 119 (May 4, 2016): 1–88. https://eur-lex.europa.eu/eli/reg/2016/679/oj.",
+    "note": "European Parliament and Council of the European Union, “Regulation (EU) 2016/679 on the Protection of Natural Persons with Regard to the Processing of Personal Data (General Data Protection Regulation),” *Official Journal of the European Union* L 119 (May 4, 2016): 1–88, https://eur-lex.europa.eu/eli/reg/2016/679/oj.",
     "short": "European Parliament and Council, “General Data Protection Regulation.”"
   },
   {
@@ -158,13 +158,13 @@
   {
     "key": "lidarIphone",
     "bib": "RoomSketcher. “Does My Phone or Tablet Have LiDAR?” Help Center. Accessed October 28, 2026. https://help.roomsketcher.com/hc/en-us/articles/29949063142045.",
-    "note": "RoomSketcher, “Does My Phone or Tablet Have LiDAR?,” Help Center, accessed October 28, 2026, https://help.roomsketcher.com/hc/en-us/articles/29949063142045.",
+    "note": "RoomSketcher, “Does My Phone or Tablet Have LiDAR?” Help Center, accessed October 28, 2026, https://help.roomsketcher.com/hc/en-us/articles/29949063142045.",
     "short": "RoomSketcher, “Does My Phone or Tablet Have LiDAR?”"
   },
   {
     "key": "schonberger2016",
-    "bib": "Schönberger, Johannes L., and Jan-Michael Frahm. “Structure-from-Motion Revisited.” In *Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)*, 4104–13. 2016.",
-    "note": "Johannes L. Schönberger and Jan-Michael Frahm, “Structure-from-Motion Revisited,” in *Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)* (2016), 4104–13.",
+    "bib": "Schönberger, Johannes L., and Jan-Michael Frahm. “Structure-from-Motion Revisited.” In *Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)*, 4104–13. 2016. doi: 10.1109/CVPR.2016.445.",
+    "note": "Johannes L. Schönberger and Jan-Michael Frahm, “Structure-from-Motion Revisited,” in *Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)* (2016), 4104–13, doi: 10.1109/CVPR.2016.445.",
     "short": "Schönberger and Frahm, “Structure-from-Motion Revisited.”"
   },
   {

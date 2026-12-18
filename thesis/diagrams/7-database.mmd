@@ -1,0 +1,27 @@
+%%{init: {"themeVariables": {"fontSize": "26px"}, "er": {"fontSize": 26, "entityPadding": 8}}}%%
+erDiagram
+    direction TB
+    owners ||--o{ captures : "uploads"
+    owners ||--o{ links : "is opened by"
+    owners |o--o{ pairings : "approves"
+    links ||--o{ sessions : "opens"
+    captures ||--|{ jobs : "is built by"
+    job_statuses ||--o{ jobs : "status of"
+    failure_reasons |o--o{ jobs : "rejects"
+    jobs ||--o| job_metrics : "measured by"
+    jobs ||--o{ job_warnings : "warned by"
+    jobs ||--o{ job_checks : "checked by"
+    quality_checks ||--o{ job_checks : "applied in"
+    jobs ||--o{ artifacts : "produces"
+    artifact_kinds ||--o{ artifacts : "kind of"
+    jobs ||--o{ job_events : "history"
+    job_statuses ||--o{ job_events : "to / from"
+    erasure_requests
+    classDef access fill:#dbeafe,stroke:#1d4ed8,color:#0b1b3a
+    classDef build fill:#dcfce7,stroke:#15803d,color:#052e16
+    classDef reference fill:#fef3c7,stroke:#b45309,color:#3b2203
+    classDef personal fill:#fee2e2,stroke:#b91c1c,color:#450a0a
+    class owners,links,sessions,pairings access
+    class captures,jobs,job_metrics,job_warnings,job_checks,artifacts,job_events build
+    class erasure_requests personal
+    class job_statuses,failure_reasons,quality_checks,artifact_kinds reference
