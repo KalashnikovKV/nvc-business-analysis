@@ -305,7 +305,7 @@ PAGE = """<!DOCTYPE html>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Defense · NVC Maps</title>
-  <link rel="stylesheet" href="wireframes.css?v=15" />
+  <link rel="stylesheet" href="deck.css?v=1" />
 </head>
 <body class="deck-view">
   <div class="deck-progress"><span></span></div>
@@ -316,7 +316,6 @@ PAGE = """<!DOCTYPE html>
 {overview}
   </nav>
   <footer class="deck-toolbar">
-    <a class="deck-home" href="index.html">← Business analysis</a>
     <div class="deck-controls">
       <button type="button" data-go="-1" aria-label="Previous slide">◀</button>
       <span class="deck-pos"></span>

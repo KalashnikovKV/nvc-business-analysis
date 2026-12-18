@@ -16,7 +16,6 @@
 | Приложение 1. Бэклог (генерируется из 2.5) | [04-appendix-a-backlog.md](04-appendix-a-backlog.md) |
 | Приложение 2. Диаграммы | [05-appendix-b-diagrams.md](05-appendix-b-diagrams.md) |
 | Заявления: ИИ, вклад, согласие организации | [06-statements.md](06-statements.md) |
-| Сайт с разделами и экранами | [wireframes/index.html](wireframes/index.html) · [на сайте](https://kalashnikovkv.github.io/nvc-business-analysis/) |
 | Презентация для защиты на английском: титул и 8 слайдов | [wireframes/deck.html](wireframes/deck.html) · [PowerPoint](wireframes/NVC-Maps-defense.pptx) |
 | Английская версия для эксперта (те же разделы) | [en/](en/) · [DOCX](wireframes/BA_Kalashnikov_Kirill.docx) · [PDF](wireframes/BA_Kalashnikov_Kirill.pdf) |
 | Весь анализ одним файлом | [NVC-Maps-бизнес-анализ.md](NVC-Maps-бизнес-анализ.md) · [PDF](wireframes/NVC-Maps-бизнес-анализ.pdf) · [DOCX](wireframes/BA_Kalashnikov_Kirill_RU.docx) |
@@ -25,11 +24,10 @@
 ## Сборка
 
 ```bash
-python3 scripts/build-ba.py          # приложение 1, сводный файл, сайт, DOCX и PDF
-python3 scripts/build-ba.py shots    # скриншоты макетов (после правки экранов)
+python3 scripts/build-ba.py          # источники, приложение 1, сводный файл, презентация, DOCX и PDF
 python3 scripts/build-thesis.py      # пояснительная записка: thesis/*.md → DOCX и PDF
 ```
 
-Нужны Python с пакетами `markdown` и `Pillow`, Node.js (`npm install`, mermaid-cli через npx), Google Chrome, LibreOffice и poppler.
+Нужны Python, Node.js (`npm install`, mermaid-cli через npx), Google Chrome, LibreOffice и poppler.
 
 **Репозитории:** [`nvc-capture`](../nvc-capture) — съёмка; [`neuralVideoCartography`](../neuralVideoCartography) — сборка карты; сервис и веб-клиент — загрузка, статус, ходьба по карте.

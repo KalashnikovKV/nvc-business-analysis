@@ -3,8 +3,6 @@
 **Продукт:** NVC Maps
 **English:** A System for Creating 3D Game Maps from Video
 
-Сайт с разделами и экранами: [kalashnikovkv.github.io/nvc-business-analysis](https://kalashnikovkv.github.io/nvc-business-analysis/)
-
 Файл собирается скриптом `scripts/build-ba.py` из разделов `00`–`06`. Правки вносятся в разделы, не сюда.
 
 ---

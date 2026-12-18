@@ -27,15 +27,6 @@ jobs:
             04-appendix-a-backlog.md \
             05-appendix-b-diagrams.md \
             06-statements.md \
-            wireframes/index.html \
-            wireframes/wireframes.css \
-            wireframes/d00-introduction.html \
-            wireframes/d01-analysis.html \
-            wireframes/d02-requirements.html \
-            wireframes/d03-references.html \
-            wireframes/d04-backlog.html \
-            wireframes/d05-diagrams.html \
-            wireframes/d06-statements.html \
             wireframes/BA_Kalashnikov_Kirill.docx \
             wireframes/BA_Kalashnikov_Kirill.pdf \
             wireframes/BA_Kalashnikov_Kirill_RU.docx \
@@ -56,14 +47,7 @@ jobs:
             wireframes/shots/key-stories.png \
             wireframes/deck.html \
             wireframes/NVC-Maps-defense.pptx \
-            wireframes/m1-record.html \
-            wireframes/m2-preflight.html \
-            wireframes/m3-error.html \
-            wireframes/m4-maps.html \
-            wireframes/b1-upload.html \
-            wireframes/b2-jobs.html \
-            wireframes/b3-report.html \
-            wireframes/b4-viewer.html
+            wireframes/deck.css
           do
             test -f "$f" || { echo "missing: $f"; exit 1; }
           done
@@ -76,14 +60,14 @@ jobs:
           grep -E '\]\((01|02|03|04|05|06|BA-METHOD|wireframes/)[^)]+\)' README.md >/dev/null
           echo "README references package sections."
 
-      - name: HTML screens are non-empty
+      - name: Presentation files are non-empty
         run: |
           set -euo pipefail
-          for f in wireframes/*.html; do
+          for f in wireframes/deck.html wireframes/deck.css; do
             bytes=$(wc -c < "$f")
             test "$bytes" -gt 500 || { echo "too small: $f ($bytes bytes)"; exit 1; }
           done
-          echo "Wireframe HTML files look populated."
+          echo "The defense presentation is in place."
 
       - uses: actions/setup-node@v4
         with:
