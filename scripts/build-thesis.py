@@ -63,7 +63,7 @@ TITLE = [
     ("Academic Department of Informatics", False, "center", 0),
     ("Informatics", False, "center", 1400),
     ("KIRILL KALASHNIKOV", False, "center", 0),
-    ("4th year student", False, "center", 1800),
+    ("5th year student", False, "center", 1800),
     ("A SYSTEM FOR CREATING 3D GAME MAPS FROM VIDEO", False, "center", 1400),
     ("BACHELOR PROJECT", True, "center", 2400),
     ("Supervisor: Assoc. Prof., Cand. Sc. (Eng.) Sergey Avdeychik", False, "center", 3000),

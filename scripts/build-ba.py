@@ -49,13 +49,13 @@ SECTIONS = [
 SOURCES = [src for src, _ in SECTIONS]
 
 # Титульный лист по образцу ЕГУ (Правила оформления письменных работ, прил. 1, П. 1.3 и П. 1.4).
-# Пропуски «____» заполняются перед сдачей. Строки: текст, полужирный, выравнивание, отступ после.
+# Строки: текст, полужирный, выравнивание, отступ после. Курс — 5-й: программа на 4,5 года, 2026/27 учебный год.
 TITLE_RU = [
     ("ЕВРОПЕЙСКИЙ ГУМАНИТАРНЫЙ УНИВЕРСИТЕТ", True, "center", 0),
     ("Академический департамент информатики", False, "center", 0),
     ("Информатика", False, "center", 1200),
     ("КИРИЛЛ КАЛАШНИКОВ", True, "center", 0),
-    ("Студент ___ курса", False, "center", 2000),
+    ("Студент 5 курса", False, "center", 2000),
     ("СИСТЕМА СОЗДАНИЯ ИГРОВЫХ 3D-КАРТ ПО ВИДЕОЗАПИСИ", True, "center", 0),
     ("A SYSTEM FOR CREATING 3D GAME MAPS FROM VIDEO", False, "center", 600),
     ("БАКАЛАВРСКИЙ ПРОЕКТ", True, "center", 0),
@@ -69,7 +69,7 @@ TITLE_EN = [
     ("Academic Department of Informatics", False, "center", 0),
     ("Informatics", False, "center", 1200),
     ("KIRILL KALASHNIKOV", True, "center", 0),
-    ("___ year student", False, "center", 2000),
+    ("5th year student", False, "center", 2000),
     ("A SYSTEM FOR CREATING 3D GAME MAPS FROM VIDEO", True, "center", 600),
     ("BACHELOR PROJECT", True, "center", 0),
     ("Business analysis block: Introduction, Chapter 1, Chapter 2", False, "center", 0),
