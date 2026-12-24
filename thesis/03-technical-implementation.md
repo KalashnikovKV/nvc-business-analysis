@@ -30,7 +30,7 @@ The sections below describe each criterion as an architecture decision record wi
 
 **Decision.** I built the service with FastAPI in three layers. Routes handle only HTTP, the domain layer holds the rules without HTTP or SQL, and repositories contain all queries and ORM entities. Builds run in a separate worker. In the first versions the worker took jobs from a queue table in the database, and the job of a crashed worker then waited until a timeout noticed it. In November 2026 I moved the queue to RabbitMQ. The worker takes one job id at a time and acknowledges it only after the outcome is saved [@rabbitmqConfirms], so a job is never lost with a worker: the broker gives it to the next worker, which builds it again once the interrupted build is 30 minutes old. Each build runs in a child process with a 15-minute limit, a memory limit and no database settings in its environment. Image 3.2 follows one job through this path.
 
-![Image 3.2. The way of a job through the queue](thesis/diagrams/2-sequence.png "85%")
+![Image 3.2. The way of a job through the queue](thesis/diagrams/2-sequence.png)
 
 Redis caches the lists that clients poll every few seconds and keeps the rate limits shared by all API processes. Prometheus, Alertmanager and Grafana watch the API, the worker and the broker. Before an upload is read, the service checks its size, the key or session, the right to upload and the rate limit, and it receives at most eight uploads at once. One owner can have at most three builds queued or running, which is enforced under a lock on the owner's row, and sending the same capture again returns the existing job. Tokens are random 256-bit values, and the service keeps only their SHA-256 hashes. Every write from a browser must come from the site itself (an Origin check), a JSON body is limited to 64 KB, every answer carries a content security policy and HSTS, and over HTTPS the session cookie has the `__Host-` prefix, so no other site under the same Azure domain can set it.
 
@@ -88,7 +88,7 @@ The specification ends with an accessibility checklist of 18 items against WCAG 
 
 Image 3.6 shows the pipeline and the release of a commit.
 
-![Image 3.6. CI in each repository and the release of a commit](thesis/diagrams/5-pipeline.png "75%")
+![Image 3.6. CI in each repository and the release of a commit](thesis/diagrams/5-pipeline.png "90%")
 
 **Alternatives.** Jenkins and a self-hosted runner both need a machine that is always on. Deploying from CI over SSH would put production access into GitHub, and Kubernetes is far heavier than one VM needs.
 
@@ -102,7 +102,7 @@ The image and CI install the exact package versions from `constraints.txt`, whic
 
 **Decision.** One Ubuntu 24.04 VM (`Standard_B2als_v2` with 2 vCPU, 4 GB of memory and 2 GB of swap) runs the same compose stack as a laptop, with Caddy providing HTTPS (Image 3.7). Secrets are stored in Azure Key Vault and database backups in Blob Storage, where they are deleted after 30 days. The VM reaches both through a managed identity, so no key is stored on the machine. The whole environment is described in Bicep [@bicepDocs], and every change is previewed with `what-if` first. The network security group opens only ports 80 and 443, and SSH is accepted only from my address. When the VM is not needed it is deallocated, and a running day costs about $1.1.
 
-![Image 3.7. Deployment in Microsoft Azure](thesis/diagrams/4-deployment.png "80%")
+![Image 3.7. Deployment in Microsoft Azure](thesis/diagrams/4-deployment.png)
 
 **Alternatives.** Container Apps, AKS and a managed PostgreSQL bill several components while they run, and a 6 GB build does not fit into the credit with them. Azure Monitor bills per gigabyte of logs. Terraform would work as well, but it needs a state file that Bicep does not.
 

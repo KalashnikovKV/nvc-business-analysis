@@ -368,12 +368,38 @@ def docx_headings(lang: str) -> list[tuple[int, str, str]]:
     return out
 
 
+# LibreOffice без окна не видит системный Times New Roman и встраивает в PDF Liberation Serif: ширина
+# знаков та же, но шрифт другой, а Правила ЕГУ требуют Times New Roman. Поэтому PDF собирается с отдельным
+# профилем LibreOffice, в шрифты которого скопированы системные Times New Roman и Courier New (копии — в
+# .build, в git не попадают).
+SYSTEM_FONTS = Path("/System/Library/Fonts/Supplemental")
+LO_PROFILE = CACHE / "lo-profile"
+
+
+def lo_profile() -> Path:
+    fonts = LO_PROFILE / "user" / "fonts"
+    fonts.mkdir(parents=True, exist_ok=True)
+    for family in ("Times New Roman", "Courier New"):
+        found = sorted(SYSTEM_FONTS.glob(f"{family}*.ttf"))
+        if not found:
+            raise SystemExit(f"Нет шрифта {family} в {SYSTEM_FONTS}")
+        for font in found:
+            if not (fonts / font.name).is_file():
+                shutil.copyfile(font, fonts / font.name)
+    return LO_PROFILE
+
+
 def docx_to_pdf(docx: Path, folder: Path) -> Path:
     subprocess.run(
-        [str(SOFFICE), "--headless", "--convert-to", "pdf", "--outdir", str(folder), str(docx)],
+        [str(SOFFICE), f"-env:UserInstallation={lo_profile().as_uri()}", "--headless",
+         "--convert-to", "pdf", "--outdir", str(folder), str(docx)],
         check=True, capture_output=True,
     )
-    return folder / (docx.stem + ".pdf")
+    pdf = folder / (docx.stem + ".pdf")
+    fonts = subprocess.run(["pdffonts", str(pdf)], check=True, capture_output=True, text=True).stdout
+    if "Liberation" in fonts or "TimesNewRoman" not in fonts:
+        raise SystemExit(f"В {pdf.name} не Times New Roman:\n{fonts}")
+    return pdf
 
 
 def pdf_pages(pdf: Path) -> list[str]:

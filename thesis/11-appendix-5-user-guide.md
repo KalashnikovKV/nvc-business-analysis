@@ -14,11 +14,11 @@
 
 **4. Connect a computer.** On the computer, open the NVC Maps website at <https://nvc-maps.polandcentral.cloudapp.azure.com>: it shows a QR code and an 8-character code (Image A.5.3). On the phone, open My maps and tap "Use on a computer", point the camera at the QR code (or tap "Enter the code instead" and type the code), check which browser asks and tap Connect. The website opens your maps by itself. A code is replaced every 2 minutes, and a connected computer stays signed in for 7 days. Settings → Connected computers lists the computers and disconnects them. A capture file saved earlier can also be sent from the website: My maps → "Add capture file", choose the zip and confirm that it shows your own place (or one whose owner agrees) without people, documents or screens.
 
-![Image A.5.3. The sign-in page of the website: the QR code and the code to type on the phone](thesis/screens/web-sign-in.png)
+![Image A.5.3. The sign-in page of the website: the QR code and the code to type on the phone](thesis/screens/web-sign-in.png "60%")
 
 **5. Check the map.** On the website, My maps lists your maps with a status filter (Image A.5.4); a map that is still building updates by itself. Open a map to see its report (Image A.5.5): the zone size, the triangle counts and file sizes of the visual and collision meshes. Click "Walk the map" (Image A.5.6): move the character, a wooden mannequin, with W A S D or the arrow keys, jump with Space and drag to look around. On a phone or a tablet, push the stick in the lower right corner of the map instead, and press the round button in the lower left corner to jump. The slider "Character height (view only)" changes the size of the character from 4 to 30 cm to see the map at another scale; it does not change the check. The check passes when the character stands on the map for 5 seconds and crosses it from edge to edge; a photo from the capture is shown next to the map for comparison. If the character falls through, do not use this map: capture the place again. By default the map lies on a flat safety square, so a character cannot fall into the void at its edges; Settings → Map → "Safety square" on the phone turns it off for the next captures.
 
-![Image A.5.4. My maps on the website](thesis/screens/web-my-maps.png)
+![Image A.5.4. My maps on the website](thesis/screens/web-my-maps.png "60%")
 
 ![Image A.5.5. The report of a map that is ready](thesis/screens/web-map-report.png)
 

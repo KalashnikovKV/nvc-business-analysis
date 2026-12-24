@@ -113,10 +113,18 @@ function typo(text) {
     .replace(/([≤≥~×]) (?=\d)/g, "$1 ");
 }
 
+// В Times New Roman нет ✓, ✕ и ⋯: LibreOffice берёт их из разных запасных шрифтов, и в таблице галочка
+// выходит похожей на «√». Эти знаки набираются одним шрифтом, который есть у LibreOffice, — DejaVu Sans.
+const SYMBOL = /([✓✕⋯])/;
+function symbolRuns(text, style) {
+  return text.split(SYMBOL).filter(Boolean).map((x) =>
+    new TextRun(SYMBOL.test(x) ? { ...style, text: x, font: "DejaVu Sans" } : { ...style, text: x }));
+}
+
 function textRuns(text, style) {
-  return text.split(/(⁅\d+⁆)/).filter(Boolean).map((x) => {
+  return text.split(/(⁅\d+⁆)/).filter(Boolean).flatMap((x) => {
     const m = x.match(/^⁅(\d+)⁆$/);
-    return m ? new FootnoteReferenceRun(Number(m[1])) : new TextRun({ ...style, text: typo(x) });
+    return m ? [new FootnoteReferenceRun(Number(m[1]))] : symbolRuns(typo(x), style);
   });
 }
 
@@ -597,8 +605,10 @@ for (const file of input.sections) {
     const size = code ? pngSize(diagramFile(code.text)) : { w: 1, h: 1 };
     // Место под заголовок приложения и абзацы пояснения: строка текста ≈ 24 px, с запасом — 28.
     // Диаграмма занимает остальной лист: чем она крупнее, тем читаемее надписи в печати.
-    // В строке книжного листа ≈ 85 знаков, альбомного ≈ 135.
-    const lines = (perLine) => group.filter((x) => x.type === "heading" || x.type === "paragraph")
+    // В строке книжного листа ≈ 85 знаков, альбомного ≈ 135. Подпись под диаграммой здесь не считается:
+    // место под неё уже вычтено в DIAGRAM_H и LAND_DIAGRAM_H.
+    const lines = (perLine) => group
+      .filter((x) => x.type === "heading" || (x.type === "paragraph" && !CAPTION.test(x.text || "")))
       .reduce((n, x) => n + (x.type === "heading" ? 3 : Math.ceil((x.text || "").length / perLine) + 1), 0);
     const portrait = { maxW: MAX_IMG_W, maxH: DIAGRAM_H - lines(85) * 28 };
     const wide = { maxW: LAND_W, maxH: LAND_DIAGRAM_H - lines(135) * 24 };

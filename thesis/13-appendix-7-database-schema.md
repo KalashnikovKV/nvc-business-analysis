@@ -1,6 +1,6 @@
 # Appendix 7. Database schema
 
-The logical schema of the job service database in PostgreSQL, with every column, in three parts. Image 3.5 shows how the 16 tables are linked; a table drawn with its key only belongs to another part. Colours: blue — access, green — captures and builds, yellow — reference data, red — personal data.
+The logical schema of the job service database in PostgreSQL, with every column, in three parts (Images A.7.1–A.7.3). Image 3.5 shows how the 16 tables are linked; a table drawn with its key only belongs to another part. Colours: blue — access, green — captures and builds, yellow — reference data, red — personal data.
 
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "22px"}, "er": {"fontSize": 22, "entityPadding": 8}}}%%
